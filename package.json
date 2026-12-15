@@ -1,13 +1,13 @@
 {
-  "name": "nightdesk",
-  "productName": "Nightdesk",
-  "version": "1.0.11",
-  "description": "Clock, focus timer, calendar, contests and lamp for late-night study",
+  "name": "studydesk",
+  "productName": "StudyDesk",
+  "version": "1.1.0",
+  "description": "Free study companion for Windows: focus timer, study tracking, exams, calendar and a pet fed by your study time",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
     "icon": "node scripts/make-icon.js",
-    "build": "node scripts/make-icon.js && electron-packager . Nightdesk --platform=win32 --arch=x64 --out=release --overwrite --icon=build/icon.ico --ignore=\"^/(dist|release|scripts|shots|temp)\"",
+    "build": "node scripts/make-icon.js && electron-packager . StudyDesk --platform=win32 --arch=x64 --out=release --overwrite --icon=build/icon.ico --ignore=\"^/(dist|release|scripts|shots|temp)\"",
     "test": "node scripts/run-tests.js",
     "install-app": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/install.ps1",
     "dist": "node scripts/make-icon.js && electron-builder --win nsis --x64 --publish never"
@@ -20,7 +20,7 @@
   "author": "Shoaib Munavary",
   "build": {
     "appId": "com.nightdesk.app",
-    "productName": "Nightdesk",
+    "productName": "StudyDesk",
     "directories": {
       "output": "dist"
     },
@@ -35,7 +35,7 @@
     "win": {
       "target": "nsis",
       "icon": "build/icon.ico",
-      "artifactName": "Nightdesk-Setup-${version}.exe"
+      "artifactName": "StudyDesk-Setup-${version}.exe"
     },
     "nsis": {
       "oneClick": false,
@@ -43,7 +43,7 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": "always",
       "createStartMenuShortcut": true,
-      "shortcutName": "Nightdesk",
+      "shortcutName": "StudyDesk",
       "runAfterFinish": true,
       "deleteAppDataOnUninstall": false,
       "installerIcon": "build/icon.ico",

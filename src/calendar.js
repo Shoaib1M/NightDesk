@@ -78,7 +78,7 @@ function googleReminder(st, now = Date.now()) {
   if (!st.connected) {
     if (store.get('gcalOutNotified', '') !== today) {
       store.set('gcalOutNotified', today);
-      notify('Google Calendar signed out', 'Open Nightdesk → Calendar and press Reconnect. It takes one click.');
+      notify('Google Calendar signed out', 'Open StudyDesk → Calendar and press Reconnect. It takes one click.');
       buddySay('Google Calendar signed out. Press Reconnect on the Calendar tab.', 15000);
       return 'signed-out';
     }
@@ -92,7 +92,7 @@ function googleReminder(st, now = Date.now()) {
     if (store.get('gcalRemindDay', '') !== today) {
       store.set('gcalRemindDay', today);
       const ends = new Date(st.connectedAt + GOOGLE_TEST_LIMIT).toLocaleString('en', { weekday: 'short', hour: 'numeric', minute: '2-digit' });
-      notify('Reconnect Google Calendar today', `Google may sign Nightdesk out around ${ends}. Open Calendar → Reconnect (one click), or publish your Google Cloud app to stop this for good.`);
+      notify('Reconnect Google Calendar today', `Google may sign StudyDesk out around ${ends}. Open Calendar → Reconnect (one click), or publish your Google Cloud app to stop this for good.`);
       buddySay(`Google Calendar needs a quick reconnect before ${ends}. Calendar tab → Reconnect.`, 15000);
       return 'reminded';
     }

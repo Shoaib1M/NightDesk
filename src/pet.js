@@ -566,7 +566,7 @@ function renderPetView() {
   time.value = pet.nudgeTime;
   time.addEventListener('change', () => { if (time.value) { pet.nudgeTime = time.value; savePet(); renderPetView(); } });
   $('#pet-opts').replaceChildren(
-    opt('Live on my desktop', 'Floats above other windows; drag it anywhere, click it to open Nightdesk', 'desktop', () => placeBuddy(true)),
+    opt('Live on my desktop', 'Floats above other windows; drag it anywhere, click it to open StudyDesk', 'desktop', () => placeBuddy(true)),
     opt('Roam around', 'Walks about when you are not focusing, in the app and on the desktop', 'roam', stopWalk),
     opt('Break reminders', 'Water, eyes and stretch tips every 20 focused minutes', 'breaks'),
     opt('Nudge me to start', 'Reminds you up to 3 times if nothing is studied by this time', 'nudgeOn'),

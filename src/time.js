@@ -146,7 +146,7 @@ function renderPomo() {
   const away = typeof distractedToday === 'function' ? distractedToday() : [];
   const awayMs = away.reduce((a, [, ms]) => a + ms, 0);
   $('#p-info').textContent = `Round ${pomo.round} · ${fmtDur(st.today)} studied today · ${st.streak} day streak` + (awayMs >= 60000 ? ` · ${fmtDur(Math.round(awayMs / 60000))} distracted (${away[0][0]})` : '');
-  document.title = pomo.running ? `${fmtMs(pomo.left)} ${focus ? 'Focus' : 'Break'} · Nightdesk` : 'Nightdesk';
+  document.title = pomo.running ? `${fmtMs(pomo.left)} ${focus ? 'Focus' : 'Break'} · StudyDesk` : 'StudyDesk';
 }
 
 function fillSubjects() {

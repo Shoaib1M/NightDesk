@@ -1,5 +1,5 @@
 'use strict';
-// Screen time: which app or site is in front while NightDesk runs, by category, per day.
+// Screen time: which app or site is in front while StudyDesk runs, by category, per day.
 // Only the app/site name and category are saved, never window titles. Idle and locked time is
 // not counted. Each day is its own saved item ('screen-YYYY-MM-DD'), kept forever.
 
@@ -31,7 +31,7 @@ const SCREEN_RULES = [
   ['Overleaf', 'work', /overleaf/], ['Notion', 'work', /notion/], ['Obsidian', 'work', /obsidian/], ['Coursera', 'work', /coursera/],
   ['VS Code', 'work', /^code /], ['Visual Studio', 'work', /^devenv /], ['IntelliJ IDEA', 'work', /^idea64 /], ['PyCharm', 'work', /^pycharm/],
   ['Word', 'work', /^winword /], ['Excel', 'work', /^excel /], ['PowerPoint', 'work', /^powerpnt /], ['OneNote', 'work', /^onenote /],
-  ['Acrobat', 'work', /^acrobat|^acrord32/], ['Terminal', 'work', /^windowsterminal |^cmd |^powershell |^wt /], ['NightDesk', 'work', /^nightdesk /],
+  ['Acrobat', 'work', /^acrobat|^acrord32/], ['Terminal', 'work', /^windowsterminal |^cmd |^powershell |^wt /], ['StudyDesk', 'work', /^(studydesk|nightdesk) /],
   ['Chrome', 'browse', /^chrome /], ['Edge', 'browse', /^msedge /], ['Firefox', 'browse', /^firefox /], ['Brave', 'browse', /^brave /],
   ['Comet', 'browse', /^comet /], ['Opera', 'browse', /^opera /],
   ['File Explorer', 'other', /^explorer /],
@@ -222,7 +222,7 @@ function donut(cats, total, size = 210) {
 const hourName = (hr) => new Date(2000, 0, 1, hr).toLocaleTimeString('en', { hour: 'numeric' });
 
 function screenInsight(d, week) {
-  if (!d.total) return 'Nothing tracked yet for this day. Leave NightDesk running and it fills in as you go.';
+  if (!d.total) return 'Nothing tracked yet for this day. Leave StudyDesk running and it fills in as you go.';
   const topCat = Object.entries(d.cats).sort((a, b) => b[1] - a[1])[0];
   const topApp = Object.entries(d.apps).sort((a, b) => b[1] - a[1])[0];
   const fun = (d.cats.watch || 0) + (d.cats.social || 0) + (d.cats.games || 0);
@@ -476,7 +476,7 @@ function screenDemo(save = true) {
   const mk = (seed) => {
     const d = emptyDay();
     const plan = [[9, 'VS Code', 'work', 50], [10, 'Codeforces', 'work', 40], [10, 'Chrome', 'browse', 15], [11, 'YouTube', 'watch', 25], [13, 'WhatsApp', 'chat', 20],
-      [14, 'Notion', 'work', 45], [15, 'Instagram', 'social', 18], [16, 'VS Code', 'work', 55], [19, 'Valorant', 'games', 35], [21, 'NightDesk', 'work', 50],
+      [14, 'Notion', 'work', 45], [15, 'Instagram', 'social', 18], [16, 'VS Code', 'work', 55], [19, 'Valorant', 'games', 35], [21, 'StudyDesk', 'work', 50],
       [22, 'VS Code', 'work', 40], [23, 'YouTube', 'watch', 20], [23, 'File Explorer', 'other', 6], [12, 'Spotify', 'watch', 8], [17, 'Discord', 'chat', 12]];
     for (const [hr, app, cat, min] of plan) {
       const ms = Math.round(min * (0.6 + ((seed * 7 + hr) % 9) / 10) * (seed >= 7 ? 1.15 : 1) * 60000);

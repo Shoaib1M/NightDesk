@@ -1,4 +1,8 @@
-# NightDesk
+# StudyDesk
+
+**[Download for Windows](https://github.com/Shoaib1M/StudyDesk/releases/latest) · [Website](https://shoaib1m.github.io/StudyDesk/)**
+
+*Formerly NightDesk. The data folder (`.nightdesk`) and `Nightdesk Backups` keep their old names so nobody loses anything when updating.*
 
 A desktop study companion for Windows: flip clock, Pomodoro focus timer, alarms that take over the screen, study tracking per subject, a calendar, Codeforces contests, background sounds, a lamp mode for your second monitor, and a pixel pet that is fed by the time you actually study.
 
@@ -11,13 +15,13 @@ Everything runs and is stored locally. The only things that touch the internet a
 | | |
 |---|---|
 | **Clock** | Split-flap clock that really flips (falling flap, bounce, shading, optional click sound) with date, weekday and seconds. Optional quote mode with a library that grows from the internet once a day. |
-| **Focus** | Split focus / break Pomodoro (50 / 10 by default, long break every 4 rounds). Pick a subject and the time is logged to it. A mini floating timer stays on top of other apps, and global hotkeys work anywhere: **Ctrl+Alt+F** start/pause, **Ctrl+Alt+M** mini timer, **Ctrl+Alt+N** open NightDesk. The optional distraction guard notices YouTube, Instagram, games and other apps you list during a focus block: your pet nudges you and that time is not counted. |
+| **Focus** | Split focus / break Pomodoro (50 / 10 by default, long break every 4 rounds). Pick a subject and the time is logged to it. A mini floating timer stays on top of other apps, and global hotkeys work anywhere: **Ctrl+Alt+F** start/pause, **Ctrl+Alt+M** mini timer, **Ctrl+Alt+N** open StudyDesk. The optional distraction guard notices YouTube, Instagram, games and other apps you list during a focus block: your pet nudges you and that time is not counted. |
 | **Timer / Stopwatch** | Countdown presets and custom times, laps. |
 | **Alarm** | Pick the time on spinning iPhone-style wheels (scroll, drag, click or arrow keys) and see "Rings in 7 h 52 min" before you add it. One-off or repeating alarms. A ringing alarm freezes and blurs every monitor with **Snooze** and **Stop**, like a phone. |
 | **Study** | Subjects with a daily target you adjust with − / +, today / week / streak / level, a 14-day chart by subject, and side-by-side activity heatmaps for your study time, your GitHub contributions and your Codeforces submissions, plus a leaderboard of your best days. All on one screen. |
-| **Exams** | Give each subject an exam date and a chapter checklist with estimated hours (paste a whole syllabus at once). NightDesk works out how much to study per day to finish in time, can set it as your daily target, shows the next exam on the clock and in the calendar, and reminds you the day before. |
+| **Exams** | Give each subject an exam date and a chapter checklist with estimated hours (paste a whole syllabus at once). StudyDesk works out how much to study per day to finish in time, can set it as your daily target, shows the next exam on the clock and in the calendar, and reminds you the day before. |
 | **To-do** | A jamboard of post-it notes. Starts as a pipeline (To do → Scheduled → In progress → Done), but sections are yours: add, rename, recolour, resize, move or delete them anywhere on the canvas, and dragging a section brings its notes along. Double-click or pick a colour for a new note, drag notes between sections, give them due dates (shown on the note, in the calendar and as a pet quest on the day). A note dropped in a Done section is finished and earns your pet 5 coins. Zoom with Ctrl + scroll, drag empty space to pan. |
-| **Screen time** | While NightDesk runs, it notes which app or site is in front (YouTube in Chrome counts as YouTube) and sorts it into Study & work, Browsing, Communication, Entertainment, Social, Games or Other. A donut of the day, hour-by-hour bars, top apps, the last 7 days, a productivity score, app switches, your longest unbroken stretch and a comment from your pet. Pick any date to see that day, years back, together with what you studied. **Week** view adds the week up and compares it with the week before. Click an app to move it to another category or stop tracking it. The gear sets **daily limits** (all screen time, a category or one app: your pet warns you 10 minutes before and tells you when you reach it, nothing is blocked), a **break reminder** after long unbroken screen time and a **bedtime** nudge; late-night hours are marked. Only app and site names are saved, never window titles; idle and locked time is not counted, except while a video or call is in front. |
+| **Screen time** | While StudyDesk runs, it notes which app or site is in front (YouTube in Chrome counts as YouTube) and sorts it into Study & work, Browsing, Communication, Entertainment, Social, Games or Other. A donut of the day, hour-by-hour bars, top apps, the last 7 days, a productivity score, app switches, your longest unbroken stretch and a comment from your pet. Pick any date to see that day, years back, together with what you studied. **Week** view adds the week up and compares it with the week before. Click an app to move it to another category or stop tracking it. The gear sets **daily limits** (all screen time, a category or one app: your pet warns you 10 minutes before and tells you when you reach it, nothing is blocked), a **break reminder** after long unbroken screen time and a **bedtime** nudge; late-night hours are marked. Only app and site names are saved, never window titles; idle and locked time is not counted, except while a video or call is in front. |
 | **Pet** | A pixel pet with food, energy and happiness. Studying feeds it and earns coins. Daily quests, including one from your real work (the next chapter of your nearest exam, or a Todoist task that is due). A thought bubble shows what it needs (🍖 😴 🧶), so you never have to go and check; click it to see how to help. A shop with 4 pets (cat, dog, bunny, frog), 13 colour palettes and 5 hats, or turn any picture into your own pixel pet. Growth stages, break reminders, a start nudge, confetti for wins. Draggable, and can live on your desktop above other windows, walking along whichever monitor it is on. |
 | **Calendar** | Month view with add, edit and delete. Double-click a day to fill it like a sticky note, or pick one of six pastel colours in the day panel; text stays readable on every colour. Local by default; two-way sync with Google Calendar once linked, and Todoist tasks with a due date shown on their day (press **Done** to tick them off in Todoist too). |
 | **Notes** | Folders like iOS Notes and Notion-style pages: headings, lists, checklists, quotes and code, tags, a formatting bar, paste or drop images, search, pinning, duplicate, copy as Markdown and Recently Deleted. **Boards**: a free canvas like an easel or whiteboard for research. Paste or drop screenshots, links, PDFs and text anywhere, drag and resize the cards, colour the sticky notes. Images and files are stored next to your data and copied to the Documents backup. |
@@ -55,20 +59,20 @@ The desktop pet: ![Desktop pet](docs/screenshots/desktop-pet.png)
 
 For Windows 10 / 11.
 
-1. Open the [latest release](https://github.com/Shoaib1M/NightDesk/releases/latest) and download **Nightdesk-Setup-x.y.z.exe** under *Assets*.
+1. Open the [latest release](https://github.com/Shoaib1M/StudyDesk/releases/latest) and download **StudyDesk-Setup-x.y.z.exe** under *Assets*.
 2. Double-click it. Windows may show **"Windows protected your PC"** because the app is not code-signed: click **More info → Run anyway**.
-3. Pick where to install (the default is fine) and click **Install**. NightDesk opens when it is done.
-4. Open it any time from the **NightDesk icon on the desktop** or the Start menu. To keep it on the taskbar, right-click its taskbar icon while it is open and choose **Pin to taskbar**.
+3. Pick where to install (the default is fine) and click **Install**. StudyDesk opens when it is done.
+4. Open it any time from the **StudyDesk icon on the desktop** or the Start menu. To keep it on the taskbar, right-click its taskbar icon while it is open and choose **Pin to taskbar**.
 
-NightDesk starts with Windows and keeps running in the tray (by the clock) when you close the window, so timers and alarms still go off. Quit it from the tray icon. Switch start-with-Windows off in Settings.
+StudyDesk starts with Windows and keeps running in the tray (by the clock) when you close the window, so timers and alarms still go off. Quit it from the tray icon. Switch start-with-Windows off in Settings.
 
-Your data starts empty and stays on your laptop in `%USERPROFILE%\.nightdesk`, with a daily backup in `Documents\Nightdesk Backups`. Updating or uninstalling (Settings → Apps → NightDesk) never deletes it.
+Your data starts empty and stays on your laptop in `%USERPROFILE%\.nightdesk`, with a daily backup in `Documents\Nightdesk Backups`. Updating or uninstalling (Settings → Apps → StudyDesk) never deletes it.
 
 ### Updates
 
-**From version 1.0.5 on, NightDesk updates itself.** It checks GitHub a minute after it starts and every few hours, downloads a new version in the background, and installs it the next time NightDesk closes. When an update is ready you also get a **Restart to update** button (top of the window, and in Settings › App & data › Updates, which also has **Check now**). Your data is never touched.
+**From version 1.0.5 on, StudyDesk updates itself.** It checks GitHub a minute after it starts and every few hours, downloads a new version in the background, and installs it the next time StudyDesk closes. When an update is ready you also get a **Restart to update** button (top of the window, and in Settings › App & data › Updates, which also has **Check now**). Your data is never touched.
 
-**On 1.0.4 or older:** download the newest **Nightdesk-Setup** from the [latest release](https://github.com/Shoaib1M/NightDesk/releases/latest) once and install it over the old one (do not uninstall first; no need to). Everything you had stays. After that, updates come by themselves.
+**On 1.0.4 or older:** download the newest **StudyDesk-Setup** from the [latest release](https://github.com/Shoaib1M/StudyDesk/releases/latest) once and install it over the old one (do not uninstall first; no need to). Everything you had stays. After that, updates come by themselves.
 
 Google Calendar and Spotify are optional; each person sets up their own (see [Optional accounts](#optional-accounts)). GitHub and Codeforces heatmaps only need your username.
 
@@ -86,9 +90,9 @@ GitHub builds the installer and creates the release by itself (about 5 minutes, 
 1. Push your changes to `main`.
 2. On GitHub open **Releases → Draft a new release**.
 3. **Choose a tag** → type a new version such as `v1.0.0` (higher than the last one) → **Create new tag on publish**.
-4. Give it a title (for example `NightDesk 1.0.0`), write what changed, and click **Publish release**.
-5. Open the **Actions** tab and wait for *Build installer* to turn green (about 5 minutes). `Nightdesk-Setup-1.0.0.exe` then appears under the release's *Assets*.
-6. Send people the link `https://github.com/Shoaib1M/NightDesk/releases/latest`.
+4. Give it a title (for example `StudyDesk 1.0.0`), write what changed, and click **Publish release**.
+5. Open the **Actions** tab and wait for *Build installer* to turn green (about 5 minutes). `StudyDesk-Setup-1.0.0.exe` then appears under the release's *Assets*.
+6. Send people the link `https://github.com/Shoaib1M/StudyDesk/releases/latest`.
 
 To build the installer on your own PC instead: `npm install`, then `npm run dist`. It lands in `dist\`.
 
@@ -97,8 +101,8 @@ To build the installer on your own PC instead: `npm install`, then `npm run dist
 Requires [Node.js](https://nodejs.org) 20 or newer and Windows 10 / 11.
 
 ```bash
-git clone https://github.com/Shoaib1M/NightDesk.git
-cd NightDesk
+git clone https://github.com/Shoaib1M/StudyDesk.git
+cd StudyDesk
 npm install
 npm start
 ```
@@ -109,13 +113,13 @@ npm start
 npm run install-app
 ```
 
-This builds `Nightdesk.exe`, copies it to `%LOCALAPPDATA%\Programs\Nightdesk`, creates Desktop and Start Menu shortcuts, and launches it. The app registers itself to start with Windows (switch that off in Settings). To pin it, right-click its taskbar icon while it is open and choose **Pin to taskbar**.
+This builds `StudyDesk.exe`, copies it to `%LOCALAPPDATA%\Programs\StudyDesk`, creates Desktop and Start Menu shortcuts, and launches it. The app registers itself to start with Windows (switch that off in Settings). To pin it, right-click its taskbar icon while it is open and choose **Pin to taskbar**.
 
 Run the same command again after changing the code to update the installed copy.
 
 ## GitHub and Codeforces heatmaps
 
-Type your GitHub username and Codeforces handle into the boxes on the Study tab (or in Settings). No sign-in or key is needed: NightDesk reads your public GitHub contribution calendar and your public Codeforces submissions, refreshes them every few hours, and keeps the last copy so the heatmaps still show offline.
+Type your GitHub username and Codeforces handle into the boxes on the Study tab (or in Settings). No sign-in or key is needed: StudyDesk reads your public GitHub contribution calendar and your public Codeforces submissions, refreshes them every few hours, and keeps the last copy so the heatmaps still show offline.
 
 ## Optional accounts
 
@@ -129,7 +133,7 @@ Nothing here is required. Each is set up once in **Settings** (gear icon), and t
 4. **Clients → Create client** → application type **Desktop app**.
 5. **Branding:** set the home page to your project page (for example the GitHub repo), the privacy policy to [PRIVACY.md](PRIVACY.md) on GitHub, and add `github.com` under Authorized domains. Leave the logo empty (a logo makes Google require a full review).
 6. **Audience → Publish app → Confirm.** In *Testing* mode Google signs you out every 7 days; published, the login lasts. When you sign in, Google warns the app is unverified: choose **Advanced → Go to the app** (it is your own app).
-7. Paste the Client ID and Client secret into Settings and press **Connect**. They are saved, and if Google ever does sign you out, the Calendar tab shows a one-click **Reconnect**. While the app is still in Testing, NightDesk reminds you on day 6 (notification, pet and a Reconnect button); once a login outlives 7 days the reminders stop for good.
+7. Paste the Client ID and Client secret into Settings and press **Connect**. They are saved, and if Google ever does sign you out, the Calendar tab shows a one-click **Reconnect**. While the app is still in Testing, StudyDesk reminds you on day 6 (notification, pet and a Reconnect button); once a login outlives 7 days the reminders stop for good.
 
 ### Spotify (now playing and controls)
 
@@ -202,7 +206,7 @@ Everything (subjects, study log, calendar, alarms and snoozes, pet, coins, setti
 
 **One folder, whoever starts the app.** Data lives outside AppData on purpose: Windows redirects AppData writes from programs started inside packaged apps (for example a terminal inside the Claude desktop app) to a hidden per-app copy, which would make different launches see different data. The first start of this version moves everything from the old `%APPDATA%\Nightdesk` folder, merging in any such hidden copies, and leaves the originals untouched.
 
-**Self-repair.** If the database is ever damaged, the newest good copy is restored on start. If the whole app data folder is wiped (or you set up a new PC), NightDesk finds the copies in Documents and brings everything back.
+**Self-repair.** If the database is ever damaged, the newest good copy is restored on start. If the whole app data folder is wiped (or you set up a new PC), StudyDesk finds the copies in Documents and brings everything back.
 
 **Undo.** Settings → Your data → *Restore a day* rolls everything back to any saved day; the state just before the restore is saved too, so a restore can itself be undone.
 
@@ -214,7 +218,7 @@ Google and Spotify tokens sit next to the database, encrypted with Windows' own 
 
 - Windows only (the installer, start-with-Windows and the alarm overlay are written for it).
 - The installer is not code-signed, so Windows SmartScreen asks once before running it (**More info → Run anyway**).
-- Alarms ring only while NightDesk is running, including in the tray. They do not wake a sleeping PC, but one missed during sleep rings as soon as it wakes (up to an hour late).
+- Alarms ring only while StudyDesk is running, including in the tray. They do not wake a sleeping PC, but one missed during sleep rings as soon as it wakes (up to an hour late).
 - The leaderboard is personal: it ranks your own best days, not other people.
 
 ## License

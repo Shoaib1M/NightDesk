@@ -57,7 +57,7 @@ module.exports = function focusTools({ app, getWin, prefs, savePrefs, handle, lo
     if (alive()) return true;
     mini = new BrowserWindow({
       ...MINI, ...miniStart(), frame: false, resizable: false, maximizable: false, minimizable: false, fullscreenable: false,
-      skipTaskbar: true, alwaysOnTop: true, focusable: false, show: false, title: 'Nightdesk timer', backgroundColor: '#00000000', transparent: true, hasShadow: false,
+      skipTaskbar: true, alwaysOnTop: true, focusable: false, show: false, title: 'StudyDesk timer', backgroundColor: '#00000000', transparent: true, hasShadow: false,
       webPreferences: { preload, contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false },
     });
     mini.webContents.on('render-process-gone', () => { if (alive()) mini.reload(); });
@@ -71,7 +71,7 @@ module.exports = function focusTools({ app, getWin, prefs, savePrefs, handle, lo
 
     mini.on('closed', () => { mini = null; });
     // Safety net: the mini timer is only ever activated by a click on it. If that click doesn't
-    // reach the page (no button, drag or open follows within half a second), open Nightdesk anyway.
+    // reach the page (no button, drag or open follows within half a second), open StudyDesk anyway.
     mini.on('focus', () => { clearTimeout(clickNet); const since = miniCmdCount; clickNet = setTimeout(() => { if (miniCmdCount === since) showWindow(); }, 500); });
     if (!SHOTS) { prefs.miniOn = true; savePrefs(); }
     return true;
