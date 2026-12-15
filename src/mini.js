@@ -1,6 +1,6 @@
 'use strict';
 // The mini floating timer: shows what the main window sends, sends button presses back.
-// Click anywhere on it to open StudyDesk; press and drag to move it.
+// Click anywhere on it to open StudyHabitat; press and drag to move it.
 const ACCENTS = { rose: '#d98a7c', blue: '#5b9dff', sage: '#7fae8b', amber: '#e0a040', violet: '#9b87f5' };
 const PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8.5 5.5l10 6.5-10 6.5z"/></svg>';
 const PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg>';
@@ -54,7 +54,7 @@ for (const id of ['toggle', 'skip', 'close']) {
   b.addEventListener('click', (e) => { e.stopPropagation(); if (e.detail === 0) window.api.mini.cmd(id); });
 }
 
-// Press and move = drag (the main process follows the cursor); a plain click opens StudyDesk.
+// Press and move = drag (the main process follows the cursor); a plain click opens StudyHabitat.
 let press = null;
 let lastOpen = 0;
 const box = $('box');

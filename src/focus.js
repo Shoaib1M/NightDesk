@@ -33,7 +33,7 @@ const guard = { watching: false, since: 0, app: '', blockMs: 0 };
 const guardWords = () => (settings.guardList || DEFAULT_GUARD).split(',').map((w) => w.trim()).filter(Boolean);
 
 function matchDistraction(proc, title) {
-  if (/^(studydesk|nightdesk|electron)$/i.test(proc)) return '';
+  if (/^(studyhabitat|nightdesk|electron)$/i.test(proc)) return '';
   const hay = `${proc} ${title}`.toLowerCase();
   return guardWords().find((w) => hay.includes(w.toLowerCase())) || '';
 }

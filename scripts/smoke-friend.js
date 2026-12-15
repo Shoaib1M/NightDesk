@@ -175,7 +175,7 @@
   q = petQuests().find((x) => x.id === 'task');
   check('the most important Todoist task due today is the quest', q && q.text === 'Finish “Submit essay”' && q.hint === 'From Todoist', q);
   emit('taskDone', { src: 'todoist', id: 't2' });
-  check('ticking it off in StudyDesk completes the quest', petQuests().find((x) => x.id === 'task').have === 1);
+  check('ticking it off in StudyHabitat completes the quest', petQuests().find((x) => x.id === 'task').have === 1);
   reset(); cal.todoistAt = 0;
   q = petQuests().find((x) => x.id === 'task');
   cal.todoist = cal.todoist.filter((t) => t.id !== 't2'); cal.todoistAt = Date.now() + 1000;

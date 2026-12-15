@@ -99,7 +99,7 @@ const store = (() => {
 if (!store.persistent && window.api) {
   const box = document.createElement('div');
   box.className = 'dbdown';
-  box.innerHTML = '<div><h1>Can’t reach your saved data</h1><p>StudyDesk could not open its database, so it is not showing or saving anything until it can. Your data is safe on disk.</p><p class="dbdown-try">Trying again…</p><p class="dbdown-err"></p><button class="btn">Open data folder</button></div>';
+  box.innerHTML = '<div><h1>Can’t reach your saved data</h1><p>StudyHabitat could not open its database, so it is not showing or saving anything until it can. Your data is safe on disk.</p><p class="dbdown-try">Trying again…</p><p class="dbdown-err"></p><button class="btn">Open data folder</button></div>';
   box.querySelector('.dbdown-err').textContent = store.loadError;
   box.querySelector('button').addEventListener('click', () => api.db.folder());
   document.body.append(box);
@@ -204,8 +204,8 @@ if (api && api.update) {
     emit('update');
     if (s.state === 'ready' && !update.told) {
       update.told = true;
-      toast(`StudyDesk ${s.next} is ready`, { label: 'Restart to update', fn: restartToUpdate });
-      notify('StudyDesk update ready', `Version ${s.next} installs when you restart StudyDesk (or next time it closes).`);
+      toast(`StudyHabitat ${s.next} is ready`, { label: 'Restart to update', fn: restartToUpdate });
+      notify('StudyHabitat update ready', `Version ${s.next} installs when you restart StudyHabitat (or next time it closes).`);
     }
   });
 }
@@ -439,7 +439,7 @@ async function fillSettings() {
     h('h3', {}, 'Alarms'),
     row('Snooze length', 'minutes', num('snoozeMin', 1, 60)),
     h('h3', {}, 'Focus tools'),
-    row('Screen time tracking', 'Counts which app or site is in front while StudyDesk runs. Only app names are saved, never window titles. Idle and locked time is not counted', sw('screenTime')),
+    row('Screen time tracking', 'Counts which app or site is in front while StudyHabitat runs. Only app names are saved, never window titles. Idle and locked time is not counted', sw('screenTime')),
     row('Distraction guard', 'During a focus block, time on these apps and sites is not counted and your pet nudges you', sw('guard')),
     (() => {
       const i = h('input', { type: 'text', spellcheck: 'false', 'aria-label': 'Distracting apps and sites' });
@@ -447,7 +447,7 @@ async function fillSettings() {
       i.addEventListener('change', () => { settings.guardList = i.value.trim() || DEFAULT_GUARD; i.value = settings.guardList; saveSettings(); });
       return h('label', { class: 'srow' }, h('span', {}, 'Counts as distracting', h('small', {}, 'Comma separated; matched against window titles and app names')), i);
     })(),
-    h('div', { class: 'srow' }, h('span', {}, 'Hotkeys (work in any app)', h('small', {}, 'Ctrl+Alt+F start/pause focus · Ctrl+Alt+M mini timer · Ctrl+Alt+N open StudyDesk')), ''),
+    h('div', { class: 'srow' }, h('span', {}, 'Hotkeys (work in any app)', h('small', {}, 'Ctrl+Alt+F start/pause focus · Ctrl+Alt+M mini timer · Ctrl+Alt+N open StudyHabitat')), ''),
   );
 
   // Windows
@@ -489,8 +489,8 @@ async function fillSettings() {
   autoUp.addEventListener('change', () => { if (api) call(api.update.setAuto(autoUp.checked)).then((v) => { update.auto = v; }).catch(() => {}); });
   sheet.append(
     h('h3', {}, 'Updates'),
-    h('div', { class: 'srow' }, h('span', {}, `StudyDesk ${update.version || ''}`, upNote), upBtn),
-    row('Install updates automatically', 'Downloads in the background and installs next time StudyDesk closes. Your data is never touched', autoUp),
+    h('div', { class: 'srow' }, h('span', {}, `StudyHabitat ${update.version || ''}`, upNote), upBtn),
+    row('Install updates automatically', 'Downloads in the background and installs next time StudyHabitat closes. Your data is never touched', autoUp),
   );
 
   const dataNote = h('small', {}, store.persistent

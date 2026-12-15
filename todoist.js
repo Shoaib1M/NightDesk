@@ -1,6 +1,6 @@
 'use strict';
 // Todoist: tasks with a due date shown in the calendar and as pet quests; ticking one off in
-// StudyDesk completes it in Todoist. Uses the personal API token from Todoist → Settings →
+// StudyHabitat completes it in Todoist. Uses the personal API token from Todoist → Settings →
 // Integrations → Developer. The token is kept encrypted in the user-data folder, never in the page.
 const { app, safeStorage, net } = require('electron');
 const fs = require('fs');

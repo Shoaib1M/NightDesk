@@ -28,10 +28,10 @@ const QUOTES = [
   ['Premature optimization is the root of all evil.', 'Donald Knuth'],
   ['Simplicity is prerequisite for reliability.', 'Edsger Dijkstra'],
   ['Talk is cheap. Show me the code.', 'Linus Torvalds'],
-  ['One more problem. Then one more.', 'StudyDesk'],
-  ['You do not have to feel like it. You only have to start.', 'StudyDesk'],
-  ['Future you is watching this session.', 'StudyDesk'],
-  ['Slow progress at 2 a.m. still counts.', 'StudyDesk'],
+  ['One more problem. Then one more.', 'StudyHabitat'],
+  ['You do not have to feel like it. You only have to start.', 'StudyHabitat'],
+  ['Future you is watching this session.', 'StudyHabitat'],
+  ['Slow progress at 2 a.m. still counts.', 'StudyHabitat'],
 ];
 
 // Quotes pulled from the internet are added to this pool and kept on disk, so it keeps growing
