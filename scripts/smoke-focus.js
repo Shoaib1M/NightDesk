@@ -63,7 +63,7 @@
   check('and pauses it', !pomo.running, pomo.running);
   check('mini timer shows today and the round', /Today .* round 1/.test(await t('miniText')), await t('miniText'));
   await t('miniClick', '#box'); await wait(800);
-  check('clicking the mini timer opens StudyDesk', (await t('info')).mainVisible === true, await t('info'));
+  check('clicking the mini timer opens StudyHabitat', (await t('info')).mainVisible === true, await t('info'));
   check('and keeps the timer as it was', !pomo.running, pomo.running);
   await t('miniClick', '#close'); await wait(500);
   check('close hides the mini timer', (await t('info')).mini === false, null);
@@ -81,7 +81,7 @@
 
   // ================= distraction guard (screen time off here, so the watcher runs for the guard alone)
   settings.screenTime = false;
-  check('StudyDesk itself never counts as a distraction', matchDistraction('StudyDesk', 'StudyDesk') === '' && matchDistraction('Nightdesk', 'Nightdesk') === '', null);
+  check('StudyHabitat itself never counts as a distraction', matchDistraction('StudyHabitat', 'StudyHabitat') === '' && matchDistraction('Nightdesk', 'Nightdesk') === '', null);
   check('YouTube in a browser tab is caught', matchDistraction('chrome', 'Lofi beats - YouTube - Google Chrome') === 'YouTube', null);
   check('VS Code is fine', matchDistraction('Code', 'main.js - nightdesk - Visual Studio Code') === '', null);
   pomoSet('focus'); pomoToggle(); await wait(1200);

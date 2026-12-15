@@ -19,11 +19,11 @@ const db = require('./db');
 const focusTools = require('./focus-tools');
 const updates = require('./updates');
 
-// Keep Windows' taskbar shortcut tied to StudyDesk, rather than Electron's
+// Keep Windows' taskbar shortcut tied to StudyHabitat, rather than Electron's
 // runtime identity. This must happen before any windows are created.
 // Only the installed app uses the real ID. Runs from the project folder (npm start, tests) get their
 // own, so Windows never groups them with, or pins them as, the real app: such a pin would point at the
-// bare electron.exe and open Electron's blank default page instead of StudyDesk.
+// bare electron.exe and open Electron's blank default page instead of StudyHabitat.
 // The app was called NightDesk until 1.0.11. The ID, the .nightdesk data folder, nightdesk.db and the
 // "Nightdesk Backups" folder keep that name on purpose: changing any of them would cut existing users
 // off from their data, their backups or automatic updates.
@@ -131,7 +131,7 @@ function createWindow() {
     show: false,
     paintWhenInitiallyHidden: true,
     autoHideMenuBar: true,
-    title: 'StudyDesk',
+    title: 'StudyHabitat',
     icon: ICON,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -164,7 +164,7 @@ function createWindow() {
       win.hide();
       if (!prefs.trayNoticeShown && tray) {
         prefs.trayNoticeShown = true; savePrefs();
-        try { tray.displayBalloon({ title: 'StudyDesk is still running', content: 'Timers, alarms and sounds carry on. Click the tray icon to open it, right-click to quit.', iconType: 'info' }); } catch {}
+        try { tray.displayBalloon({ title: 'StudyHabitat is still running', content: 'Timers, alarms and sounds carry on. Click the tray icon to open it, right-click to quit.', iconType: 'info' }); } catch {}
       }
     }
   });
@@ -279,7 +279,7 @@ function setDesktopPet(on) {
   petWin = new BrowserWindow({
     ...PET_SIZE, ...petStartPosition(),
     transparent: true, frame: false, resizable: false, maximizable: false, minimizable: false, fullscreenable: false,
-    skipTaskbar: true, hasShadow: false, focusable: false, show: false, title: 'StudyDesk pet',
+    skipTaskbar: true, hasShadow: false, focusable: false, show: false, title: 'StudyHabitat pet',
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false },
   });
   petWin.webContents.on('render-process-gone', (_e, d) => { logError('pet crashed', d && d.reason); if (petWin && !petWin.isDestroyed()) petWin.reload(); });
@@ -442,9 +442,9 @@ function showWindow() {
 function createTray() {
   try {
     tray = new Tray(nativeImage.createFromPath(ICON).resize({ width: 16, height: 16 }));
-    tray.setToolTip('StudyDesk');
+    tray.setToolTip('StudyHabitat');
     tray.setContextMenu(Menu.buildFromTemplate([
-      { label: 'Open StudyDesk', click: showWindow },
+      { label: 'Open StudyHabitat', click: showWindow },
       { type: 'separator' },
       { label: 'Quit', click: () => { quitting = true; app.quit(); } },
     ]));
@@ -546,7 +546,7 @@ function registerIpc() {
   // Public activity calendars for the Study tab. No keys; only the username/handle is sent.
   handle('gh:contrib', async (user) => {
     if (!/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/.test(String(user))) throw new Error('That does not look like a GitHub username.');
-    const res = await net.fetch(`https://github.com/users/${encodeURIComponent(user)}/contributions`, { headers: { 'User-Agent': 'Mozilla/5.0 StudyDesk' } });
+    const res = await net.fetch(`https://github.com/users/${encodeURIComponent(user)}/contributions`, { headers: { 'User-Agent': 'Mozilla/5.0 StudyHabitat' } });
     if (res.status === 404) throw new Error(`GitHub user "${user}" not found.`);
     if (!res.ok) throw new Error(`GitHub is not responding (${res.status}).`);
     const html = await res.text();
@@ -667,7 +667,7 @@ if (!firstCopy || process.argv.includes('--quit')) {
   app.on('second-instance', (_e, argv) => {
     if (argv.includes('--quit')) { quitting = true; app.quit(); return; }
     showWindow();
-    // --view=<tab> opens that tab, for example: StudyDesk.exe --view=study
+    // --view=<tab> opens that tab, for example: StudyHabitat.exe --view=study
     const v = argv.map((x) => /^--view=([a-z]+)$/.exec(x)).find(Boolean);
     if (v && win) win.webContents.send('app:view', v[1]);
   });

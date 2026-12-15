@@ -147,7 +147,7 @@ function addTextOrLink(text, at, title) {
 
 // ---------- opening things
 function openItem(it) {
-  if (it.t === 'link') { if (/^https:/i.test(it.url)) api.app.open(it.url); else toast('Only https links can be opened from StudyDesk.'); }
+  if (it.t === 'link') { if (/^https:/i.test(it.url)) api.app.open(it.url); else toast('Only https links can be opened from StudyHabitat.'); }
   else if (it.t === 'file') call(api.notes.openFile(it.file)).catch((err) => toast(err.message));
   else if (it.t === 'img') { const view = h('div', { class: 'img-view', onclick: () => view.remove() }, h('img', { src: it.src, alt: '' })); document.body.append(view); }
 }
