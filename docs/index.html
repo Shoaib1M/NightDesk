@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StudyDesk for Windows</title>
+<meta name="description" content="A free study desk for Windows: focus timer, study tracking, exam planner, calendar and a pixel pet fed by the time you actually study.">
+<meta property="og:title" content="StudyDesk: a study app with a pet that eats your study hours">
+<meta property="og:description" content="Free and open source for Windows 10 and 11. No account needed.">
+<meta property="og:image" content="https://shoaib1m.github.io/StudyDesk/media/poster.png">
+<link rel="icon" href="media/icon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Pixelify+Sans:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--cocoa:#8a574d;--deep:#4d2c26;--blush:#f2dedb;--paper:#faf7f3;--ink:#2a1a17;--soft:#6b514b;--card:#fff;--ginger:#f0a04b;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--cocoa:#6d4139;--deep:#1d1110;--blush:#3b2522;--paper:#1a1211;--ink:#f7ebe7;--soft:#cdb3ac;--card:#281b19;color-scheme:dark}}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 Figtree,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Pixelify Sans",Figtree,sans-serif;line-height:1.08;margin:0;font-weight:600;text-wrap:balance}
+h1{font-size:clamp(36px,5vw,56px)}h2{font-size:clamp(30px,3.6vw,42px)}h3{font-size:25px}
+p{margin:0;max-width:62ch}img,video{display:block;max-width:100%;height:auto}a{color:inherit}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--ginger);outline-offset:3px;border-radius:6px}
+.w{max-width:1240px;margin:auto;padding-inline:max(20px,4vw)}
+.hero{background:linear-gradient(90deg,var(--cocoa) 62%,var(--blush) 62%);padding-bottom:clamp(40px,6vw,80px)}
+nav{display:flex;align-items:center;gap:10px;padding-block:18px;color:#fff;font-weight:700}
+nav img{width:34px;border-radius:8px}nav a{margin-left:auto;padding:10px 0;color:var(--ink)}
+.top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:center;padding-top:clamp(16px,3vw,40px)}
+.say{color:#fff}.say p{margin:18px 0 26px;font-size:19px;color:#fdeeea}
+.btn{display:inline-block;background:var(--ginger);color:#2a1a17;font-weight:700;font-size:19px;text-decoration:none;padding:15px 26px;border-radius:12px;box-shadow:0 5px 0 #b56a1d}
+.btn:hover{transform:translateY(2px);box-shadow:0 3px 0 #b56a1d}
+.say small{display:block;margin-top:18px;font-size:15px;color:#fdeeea}
+.win{border-radius:14px;overflow:hidden;box-shadow:0 24px 50px -18px #2a1a17aa;background:#f0eeea}.win video,.win img{width:100%}
+section{padding-block:clamp(48px,7vw,96px)}
+.row{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(20px,4vw,56px);align-items:center}
+.row+.row{margin-top:clamp(40px,6vw,80px)}.row.r{grid-template-columns:minmax(0,8fr) minmax(0,4fr)}.row.r .win{order:-1}
+.row p{margin-top:14px;color:var(--soft)}
+.more{background:var(--blush)}
+ul{list-style:none;margin:30px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:26px 40px}
+li b{display:block;font-size:19px}li{color:var(--soft)}li b{color:var(--ink)}
+.get{background:var(--cocoa);color:#fff}.get ol{margin:24px 0 30px;padding-left:1.3em;max-width:62ch}.get li{color:#fdeeea;padding:5px 0}.get li b{display:inline;font-size:inherit;color:#fff}
+.get .g{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:40px;align-items:start}.get p{color:#fdeeea}.get h3{margin-bottom:10px}
+footer{background:#2a1a17;color:#eadcd8;padding-block:26px;font-size:15px}footer .w{display:flex;align-items:center;flex-wrap:wrap;gap:6px 26px}footer a{padding:8px 0}
+@media(max-width:820px){.hero{background:linear-gradient(var(--cocoa) 72%,var(--blush) 72%)}.top,.row,.row.r,.get .g{grid-template-columns:minmax(0,1fr)}.row.r .win{order:0}nav a{color:#fff}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="w">
+<nav><img src="media/icon.png" alt="">StudyDesk<a href="https://github.com/Shoaib1M/StudyDesk">View on GitHub</a></nav>
+<div class="top">
+<div class="say"><h1>Study. Feed the cat.</h1>
+<p>A free study desk for Windows, with a pixel pet that lives on the hours you actually put in.</p>
+<a class="btn dl" href="https://github.com/Shoaib1M/StudyDesk/releases/latest">Download for Windows</a>
+<small>Windows 10 and 11. About 120 MB. No account, no ads.</small></div>
+<div class="win"><video id="demo" src="media/demo.mp4" poster="media/poster.png" width="1280" height="800" muted loop playsinline controls aria-label="A 20-second tour: clock, focus timer, study stats, pet, screen time and calendar"></video></div>
+</div></div></header>
+
+<main>
+<section><div class="w">
+<div class="row"><div><h2>Your pet eats study time</h2><p>Every minute you study feeds it and earns a coin. Spend coins on pets, colours and hats, or turn your own picture into a pixel pet. It can walk along your desktop too.</p></div><div class="win"><img src="screenshots/pet.png" width="1264" height="761" loading="lazy" alt="Pet tab with a ginger cat wearing a crown, daily quests and a colour shop"></div></div>
+<div class="row r"><div><h2>See where the hours went</h2><p>Daily targets for each subject, streaks and a 14-day chart. Your GitHub and Codeforces activity sits right beside your study time.</p></div><div class="win"><img src="screenshots/study.png" width="1264" height="761" loading="lazy" alt="Study tab with subjects, weekly totals, charts and activity heatmaps"></div></div>
+<div class="row"><div><h2>Be honest about your screen</h2><p>StudyDesk shows which apps and sites took your day, and can nudge you when you drift during a focus block. Only app and site names are saved, and only on your PC.</p></div><div class="win"><img src="screenshots/screen.png" width="1280" height="800" loading="lazy" alt="Screen time tab with a donut chart, hourly bars and top apps"></div></div>
+</div></section>
+
+<section class="more"><div class="w"><h2>Everything else on the desk</h2>
+<ul>
+<li><b>Focus timer</b>50/10 blocks by default, a floating mini timer and hotkeys that work in any app.</li>
+<li><b>Exam planner</b>Paste your syllabus and it works out how much to study each day.</li>
+<li><b>Codeforces contests</b>Upcoming rounds, division filters and a reminder 30 minutes before.</li>
+<li><b>Calendar</b>Works offline, with optional two-way Google Calendar sync.</li>
+<li><b>Notes and boards</b>Pages, checklists and a free canvas for screenshots, links and PDFs.</li>
+<li><b>Sounds and lamp</b>Nine background sounds to layer, and a lamp mode for your second monitor.</li>
+</ul></div></section>
+
+<section class="get" id="install"><div class="w g"><div><h2>Install it in a minute</h2>
+<ol><li>Download the file named <b>Setup .exe</b> and open it.</li><li>Windows may say <b>“Windows protected your PC”</b>, because the app isn't code-signed yet. Choose <b>More info</b>, then <b>Run anyway</b>.</li><li>Click <b>Install</b>. StudyDesk opens, and updates itself from then on.</li></ol>
+<a class="btn dl" href="https://github.com/Shoaib1M/StudyDesk/releases/latest">Download for Windows</a></div>
+<div><h3>Your data stays yours</h3><p>Your study log, notes and settings are stored on your own PC, with daily backups in Documents. The code is open source, so anyone can check.</p>
+<h3 style="margin-top:28px">Used NightDesk before?</h3><p>It's the same app with a new name. It updates itself and keeps all your data.</p></div></div></section>
+</main>
+<footer><div class="w"><span>StudyDesk by Shoaib Munavary. MIT licence.</span><a href="https://github.com/Shoaib1M/StudyDesk/issues">Report a problem</a><a href="https://github.com/Shoaib1M/StudyDesk/blob/main/PRIVACY.md">Privacy</a><a href="https://github.com/Shoaib1M/StudyDesk/releases">All versions</a></div></footer>
+<script>{
+const v=document.getElementById('demo');
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)v.play().catch(()=>{});
+// Point the buttons straight at the newest installer; if GitHub can't be reached they open the release page.
+fetch('https://api.github.com/repos/Shoaib1M/StudyDesk/releases/latest').then(r=>r.ok?r.json():null).then(r=>{
+  const a=r&&r.assets.find(x=>/Setup.*\.exe$/.test(x.name));
+  if(a&&a.browser_download_url.startsWith('https://github.com/'))document.querySelectorAll('.dl').forEach(b=>b.href=a.browser_download_url);
+}).catch(()=>{});
+}</script>
+</body></html>

@@ -8,7 +8,7 @@ A desktop study companion for Windows: flip clock, Pomodoro focus timer, alarms 
 
 Everything runs and is stored locally. The only things that touch the internet are the ones that have to: Codeforces contests, new quotes, and (optionally) Google Calendar and Spotify.
 
-![Clock with a quote](docs/screenshots/clock.png)
+![StudyDesk in 20 seconds](docs/media/demo.gif)
 
 ## Features
 
@@ -95,6 +95,17 @@ GitHub builds the installer and creates the release by itself (about 5 minutes, 
 6. Send people the link `https://github.com/Shoaib1M/StudyDesk/releases/latest`.
 
 To build the installer on your own PC instead: `npm install`, then `npm run dist`. It lands in `dist\`.
+
+### Listing it on winget
+
+After a StudyDesk release is published, run this on Windows (PowerShell):
+
+```powershell
+winget install wingetcreate
+wingetcreate new https://github.com/Shoaib1M/StudyDesk/releases/download/v1.1.0/StudyDesk-Setup-1.1.0.exe
+```
+
+Use `ShoaibMunavary.StudyDesk` as the package identifier, `StudyDesk` as the name, `MIT` as the license and `nullsoft` as the installer type. Once Microsoft accepts it, anyone can run `winget install ShoaibMunavary.StudyDesk`. For later versions use `wingetcreate update`.
 
 ## Getting started (from source)
 
