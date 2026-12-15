@@ -1,5 +1,5 @@
 'use strict';
-// The desktop pet window: draws whatever state the main Nightdesk window sends, and can be dragged.
+// The desktop pet window: draws whatever state the main StudyDesk window sends, and can be dragged.
 // The drag itself is done by the main process (it follows the real cursor), so it works on any
 // monitor and scaling; this page only says when a drag starts and ends.
 const cv = document.getElementById('cv'), say = document.getElementById('say');

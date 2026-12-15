@@ -1,4 +1,4 @@
-# Builds the Windows installer and puts Nightdesk-Setup-<version>.exe on a GitHub release.
+# Builds the Windows installer and puts StudyDesk-Setup-<version>.exe on a GitHub release.
 # Either push a version tag (git tag v1.0.1 && git push origin v1.0.1) or publish a release from
 # the Releases page with a new tag: both end with the installer under the release's Assets.
 name: Build installer
@@ -48,13 +48,44 @@ jobs:
         run: |
           tag="$GITHUB_REF_NAME"
           if gh release view "$tag" > /dev/null 2>&1; then
-            gh release upload "$tag" dist/Nightdesk-Setup-*.exe dist/Nightdesk-Setup-*.exe.blockmap dist/latest.yml --clobber
+            gh release upload "$tag" dist/StudyDesk-Setup-*.exe dist/StudyDesk-Setup-*.exe.blockmap dist/latest.yml --clobber
           else
-            gh release create "$tag" dist/Nightdesk-Setup-*.exe dist/Nightdesk-Setup-*.exe.blockmap dist/latest.yml --title "NightDesk ${tag#v}" --notes-file .github/release-notes.md
+            gh release create "$tag" dist/StudyDesk-Setup-*.exe dist/StudyDesk-Setup-*.exe.blockmap dist/latest.yml --title "StudyDesk ${tag#v}" --notes-file .github/release-notes.md
           fi
+
+      # The app was renamed from NightDesk in 1.1.0. On a manual run, install the last NightDesk, put a
+      # data file in place, install this build over it and check that it really replaced the old one.
+      - name: Check that it installs over NightDesk 1.0.11
+        if: github.event_name == 'workflow_dispatch'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          gh release download v1.0.11 --pattern 'Nightdesk-Setup-*.exe' --dir old
+          Start-Process (Get-Item old/*.exe).FullName -ArgumentList '/S' -Wait
+          $keys = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*'
+          $find = { Get-ItemProperty $keys | Where-Object { $_.DisplayName -match 'Nightdesk|StudyDesk' } }
+          $before = @(& $find); $before | Format-List DisplayName, DisplayVersion, UninstallString
+          if ($before.Count -ne 1) { throw 'NightDesk 1.0.11 did not install' }
+          $data = Join-Path $env:USERPROFILE '.nightdesk'
+          New-Item -ItemType Directory -Force $data | Out-Null
+          Set-Content (Join-Path $data 'keep-me.txt') 'user data'
+          Start-Process (Get-Item dist/StudyDesk-Setup-*.exe).FullName -ArgumentList '--updated', '/S' -Wait
+          $after = @(& $find); $after | Format-List DisplayName, DisplayVersion, UninstallString
+          if ($after.Count -ne 1 -or $after[0].DisplayName -notmatch 'StudyDesk') { throw 'The old version was not replaced' }
+          $dir = Split-Path ($after[0].UninstallString -replace '^"([^"]+)".*', '$1')
+          Get-ChildItem $dir -Filter *.exe | Format-Table Name, Length
+          if (-not (Test-Path (Join-Path $dir 'StudyDesk.exe'))) { throw 'StudyDesk.exe is missing' }
+          if (Test-Path (Join-Path $dir 'Nightdesk.exe')) { throw 'Nightdesk.exe was left behind' }
+          $links = Get-ChildItem ([Environment]::GetFolderPath('Desktop')), ([Environment]::GetFolderPath('Programs')) -Filter *.lnk | Where-Object Name -match 'Nightdesk|StudyDesk'
+          $links | Format-Table FullName
+          if ($links.Name -contains 'Nightdesk.lnk' -or $links.Name -notcontains 'StudyDesk.lnk') { throw 'Shortcuts were not replaced' }
+          if (-not (Test-Path (Join-Path $data 'keep-me.txt'))) { throw 'User data was removed' }
+          'Upgrade from NightDesk works'
 
       - name: Keep installer as a build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Nightdesk-Setup
-          path: dist/Nightdesk-Setup-*.exe
+          name: StudyDesk-Setup
+          path: dist/StudyDesk-Setup-*.exe

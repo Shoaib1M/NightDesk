@@ -86,7 +86,7 @@ function connect(creds = {}) {
       if (url.pathname !== '/') { res.writeHead(404).end(); return; }
       const page = (msg) => {
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-        res.end(`<!doctype html><meta charset="utf-8"><title>Nightdesk</title><body style="font-family:Segoe UI,sans-serif;background:#111;color:#eee;display:grid;place-items:center;height:100vh;margin:0"><p>${msg}</p></body>`);
+        res.end(`<!doctype html><meta charset="utf-8"><title>StudyDesk</title><body style="font-family:Segoe UI,sans-serif;background:#111;color:#eee;display:grid;place-items:center;height:100vh;margin:0"><p>${msg}</p></body>`);
       };
       if (url.searchParams.get('error')) {
         page('Sign-in was cancelled. You can close this tab.');
@@ -111,10 +111,10 @@ function connect(creds = {}) {
           expiresAt: Date.now() + (tok.expires_in || 3600) * 1000,
         });
         save();
-        page('Nightdesk is connected to your Google Calendar. You can close this tab.');
+        page('StudyDesk is connected to your Google Calendar. You can close this tab.');
         finish();
       } catch (err) {
-        page('Could not finish sign-in. Check Nightdesk for details.');
+        page('Could not finish sign-in. Check StudyDesk for details.');
         finish(err);
       }
     });
