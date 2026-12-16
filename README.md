@@ -8,6 +8,10 @@ A desktop study companion for Windows: flip clock, Pomodoro focus timer, alarms 
 
 Everything runs and is stored locally. The only things that touch the internet are the ones that have to: Codeforces contests, new quotes, and (optionally) Google Calendar and Spotify.
 
+[![Watch the StudyHabitat launch video: Study. Feed the cat.](docs/media/launch.jpg)](https://shoaib1m.github.io/StudyHabitat/media/launch.mp4)
+
+*▶ Click to watch the launch video (24 seconds, with sound). The study data in it is made up. Music: Sascha Ende, [ende.app](https://ende.app/en) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).*
+
 ![StudyHabitat in 20 seconds](docs/media/demo.gif)
 
 ## Features
@@ -205,7 +209,7 @@ src/
 scripts/           icon generator, installer, tests
 ```
 
-Sounds are generated with the Web Audio API and the pet is drawn pixel by pixel on a canvas, so the repository contains no audio or image assets apart from the screenshots above.
+Sounds are generated with the Web Audio API and the pet is drawn pixel by pixel on a canvas, so the repository contains no audio or image assets apart from the screenshots and videos above.
 
 ## Where your data lives
 
