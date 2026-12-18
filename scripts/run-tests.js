@@ -26,7 +26,7 @@ const report = (name, ok, out) => {
   else if (/"checks"/.test(out)) console.log(out.match(/"checks": \d+/)[0]);
 };
 
-const suites = ['smoke.js', 'smoke-quotes.js', 'smoke-edge.js', 'smoke-pet.js', 'smoke-deskpet.js', 'smoke-activity.js', 'smoke-visual.js', 'smoke-dayfill.js', 'smoke-notes.js', 'smoke-years.js', 'smoke-tz.js', 'smoke-focus.js', 'smoke-screen.js', 'smoke-wheel.js', 'smoke-timer.js','smoke-tabs.js', 'smoke-friend.js', 'smoke-todo.js','smoke-safety', 'smoke-persist', 'test-backups.js', 'test-migrate.js', 'test-todoist.js'];
+const suites = ['smoke.js', 'smoke-quotes.js', 'smoke-edge.js', 'smoke-pet.js', 'smoke-deskpet.js', 'smoke-activity.js', 'smoke-visual.js', 'smoke-dayfill.js', 'smoke-notes.js', 'smoke-years.js', 'smoke-tz.js', 'smoke-focus.js', 'smoke-screen.js', 'smoke-wheel.js', 'smoke-timer.js','smoke-tabs.js', 'smoke-friend.js', 'smoke-todo.js', 'smoke-contests.js', 'smoke-power.js', 'smoke-safety', 'smoke-persist', 'test-backups.js', 'test-migrate.js', 'test-todoist.js'];
 for (const test of suites) {
   if (only && test !== only) continue;
   fs.rmSync(path.join(shots, 'profile'), { recursive: true, force: true });
@@ -74,7 +74,26 @@ for (const test of suites) {
     report(test + ' (app data wiped, restored from Documents copy)', passed(f2), f2.out);
     continue;
   }
+  if (test === 'smoke-contests.js') {
+    // A fixed set of contests, relative to now, instead of the internet. GeeksforGeeks "fails".
+    const now = Date.now(), H = 3600000;
+    const c = (platform, id, name, inH, durH, url) => ({ platform, id, name, start: now + inH * H, duration: durH * H, url });
+    const fx = { errors: { gfg: 'not responding (503)' }, list: [
+      c('cf', 2302, 'Codeforces Round 1142 (Div. 1)', 30, 2, 'https://codeforces.com/contests/2302'),
+      c('cf', 2303, 'Codeforces Round 1142 (Div. 2)', 30, 2, 'https://codeforces.com/contests/2303'),
+      c('lc', 'lc:weekly-contest-533', 'Weekly Contest 533', 0.25, 1.5, 'https://leetcode.com/contest/weekly-contest-533/'),
+      c('lc', 'lc:biweekly-contest-198', 'Biweekly Contest 198', 50, 1.5, 'https://leetcode.com/contest/biweekly-contest-198/'),
+      c('ac', 'ac:abc489', 'AtCoder Beginner Contest 489', 5, 1.67, 'https://atcoder.jp/contests/abc489'),
+      c('cc', 'cc:START270', 'Starters 270', -0.5, 2, 'https://www.codechef.com/START270'),
+    ] };
+    const file = path.join(shots, 'contests-fixture.json');
+    fs.writeFileSync(file, JSON.stringify(fx));
+    const r = launch(test, { NIGHTDESK_CONTESTS: file });
+    report(test, passed(r), r.out);
+    continue;
+  }
   const r = launch(test);
   report(test, passed(r), r.out);
+
 }
 process.exit(failed ? 1 : 0);

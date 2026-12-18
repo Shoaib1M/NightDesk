@@ -382,14 +382,20 @@ function walkTo(x) {
   x = Math.max(4, Math.min(innerWidth - w - 4, avoidDock(x, w)));
   const dist = Math.abs(x - pet.pos.x);
   if (dist < 12) return;
-  const secs = dist / 55;
-  $('#buddy').style.transition = `transform ${secs}s linear`;
+  // Walks in small steps, 8 a second (5 on battery), in time with the walking bob. A smooth CSS
+  // glide redrew the screen 60 times a second for the whole walk, which used the most power.
   $('#buddy').classList.toggle('flip', x < pet.pos.x);
-  pet.pos.x = x;
-  placeBuddy(false);
+  buddy.walkTo = x;
   buddy.walking = true;
   clearTimeout(buddy.walkT);
-  buddy.walkT = setTimeout(() => { buddy.walking = false; savePet(); }, secs * 1000);
+  const step = () => {
+    const ms = power.battery ? 200 : 125, left = buddy.walkTo - pet.pos.x, move = 55 * ms / 1000;
+    if (Math.abs(left) <= move) { pet.pos.x = buddy.walkTo; placeBuddy(true); buddy.walking = false; savePet(); return; }
+    pet.pos.x += Math.sign(left) * move;
+    placeBuddy(true);
+    buddy.walkT = setTimeout(step, ms);
+  };
+  step();
 }
 function roam(now, state) {
   if (!pet.roam || petDrag || !['idle', 'sad', 'walk'].includes(state)) return;
@@ -397,9 +403,11 @@ function roam(now, state) {
   if (now < buddy.nextAct || buddy.walking) return;
   const r = Math.random();
   if (r < 0.55) walkTo(Math.random() * innerWidth);
-  else if (r < 0.72) buddy.chaseUntil = now + 6000;
+  else if (r < 0.72 && !power.battery) buddy.chaseUntil = now + 6000;
   else if (r < 0.82) pet.napUntil = now + 15000;
-  buddy.nextAct = now + 9000 + Math.random() * 14000;
+  // On battery the pet wanders about half as often.
+  buddy.nextAct = now + (9000 + Math.random() * 14000) * (power.battery ? 2 : 1);
+
 }
 
 (function wirePet() {
@@ -478,7 +486,11 @@ function buddyTick() {
     const cv = $('#buddy-cv');
     cv.style.width = PET_W * stage.scale + 'px'; cv.style.height = PET_H * stage.scale + 'px';
     if (!petDrag && !buddy.walking) placeBuddy(false);
-    drawPet(cv.getContext('2d'), petLook(), { closed: state === 'sleep' || buddy.blink, sad: mood.sad && state !== 'cheer' });
+    // Redraw only when something changed: every redraw is uploaded to the GPU.
+    const look = petLook(), opts = { closed: state === 'sleep' || buddy.blink, sad: mood.sad && state !== 'cheer' };
+    const key = JSON.stringify([look, opts, stage.scale]);
+    if (key !== buddy.drawn) { buddy.drawn = key; drawPet(cv.getContext('2d'), look, opts); }
+
     buddy.blink = !buddy.blink && state !== 'sleep' && Math.random() < 0.06;
     roam(now, state);
   }
@@ -488,7 +500,8 @@ function buddyTick() {
   const wantDesk = settings.buddy && pet.desktop;
   if (wantDesk !== buddy.deskOn) { buddy.deskOn = wantDesk; buddy.lastSent = ''; stopWalk(); api.pet.desktop(wantDesk); }
   if (wantDesk) {
-    const s = { look: petLook(), scale: stage.scale, cls: state, closed: state === 'sleep', sad: mood.sad && state !== 'cheer', bubble: now < buddy.bubbleUntil ? buddy.bubble : '', think: now < buddy.bubbleUntil ? '' : thinking };
+    const s = { slow: power.battery, look: petLook(), scale: stage.scale, cls: state,
+ closed: state === 'sleep', sad: mood.sad && state !== 'cheer', bubble: now < buddy.bubbleUntil ? buddy.bubble : '', think: now < buddy.bubbleUntil ? '' : thinking };
     const j = JSON.stringify(s);
     if (j !== buddy.lastSent) { buddy.lastSent = j; api.pet.state(s); }
     // On the desktop the pet strolls along whichever monitor it is on.
@@ -501,6 +514,29 @@ function buddyTick() {
   if (settings.view === 'pet') paintPetLive();
   if (now - buddy.lastSave > 60000) { buddy.lastSave = now; savePet(); }
 }
+
+// ---------- the gentle bob, two pixel-art frames on a timer
+// A CSS animation here redrew the screen 60 times a second, even with the window hidden, and was
+// most of the app's power use. A timer that moves the pet a few times a second looks the same for
+// pixel art and costs about a fifteenth. It stops while the window is hidden, and is slower on battery.
+const BOB_MS = { idle: 1200, sad: 2000, work: 420, walk: 200, sleep: 2000 };
+let bobT = null;
+function petBob() {
+  clearTimeout(bobT);
+  const st = buddy.state || 'idle', el = $('#buddy');
+  const showing = !document.hidden && el && !el.hidden && !$('#v-lamp').classList.contains('on');
+  if (showing && st !== 'cheer') {
+    buddy.up = !buddy.up;
+    const y = buddy.up ? 'translateY(3px)' : '';
+    $('#buddy-cv').style.transform = y;
+    $('#buddy-think').style.transform = y;
+    if (st === 'sleep') { buddy.zz = ((buddy.zz || 0) + 1) % 4; el.dataset.zz = buddy.zz; } else delete el.dataset.zz;
+  }
+  const ms = (BOB_MS[st] || 1200) * (power.battery && st !== 'walk' ? 1.6 : 1);
+  bobT = setTimeout(petBob, showing ? ms : 2000);
+}
+document.addEventListener('visibilitychange', petBob);
+setTimeout(petBob, 500);
 
 // ---------- the Pet tab
 function paintPetLive() {

@@ -1,5 +1,5 @@
 'use strict';
-// Month calendar (Google Calendar when connected, local events otherwise) and Codeforces contests.
+// Month calendar (Google Calendar when connected, local events otherwise) and coding contests.
 
 const cal = {
   month: new Date(new Date().getFullYear(), new Date().getMonth(), 1),
@@ -52,7 +52,8 @@ function allEvents() {
   if (settings.cfInCalendar && tabOn('contests')) {
     for (const c of cal.contests) {
       if (out.some((e) => e.title === c.name && Math.abs(e.start - c.start) < 60000)) continue;
-      out.push({ id: 'cf' + c.id, src: 'cf', title: c.name, start: new Date(c.start), end: new Date(c.start + c.duration), allDay: false, color: '#e0a040', editable: false, url: `https://codeforces.com/contests/${c.id}` });
+      if (!platformOn(platformOf(c))) continue;
+      out.push({ id: 'cf' + c.id, src: 'cf', title: c.name, start: new Date(c.start), end: new Date(c.start + c.duration), allDay: false, color: PLATFORMS[platformOf(c)].color, editable: false, url: contestUrl(c), platform: PLATFORMS[platformOf(c)].name });
     }
   }
   if (typeof examEvents === 'function') out.push(...examEvents());
@@ -168,7 +169,7 @@ function renderCal() {
   $('#day-list').replaceChildren(...todays.map((e) => {
     const el = h('div', { class: 'ev' },
       h('div', { class: 't' }, e.title),
-      h('div', { class: 'm' }, (e.allDay ? 'All day' : `${fmtTime(e.start)} – ${fmtTime(e.end)}`) + ' · ' + { google: 'Google', local: 'This PC', cf: 'Codeforces', exam: 'Exam', todoist: 'Todoist', todo: 'To-do board' }[e.src]),
+      h('div', { class: 'm' }, (e.allDay ? 'All day' : `${fmtTime(e.start)} – ${fmtTime(e.end)}`) + ' · ' + { google: 'Google', local: 'This PC', cf: e.platform || 'Codeforces', exam: 'Exam', todoist: 'Todoist', todo: 'To-do board' }[e.src]),
       h('div', { class: 'a' },
         e.src === 'todoist' && h('button', { class: 'btn sm pri', onclick: () => finishTodoist(e.taskId) }, 'Done'),
         e.src === 'todo' && h('button', { class: 'btn sm', onclick: () => showTodoNote(e.noteId) }, 'Open'),
@@ -289,15 +290,36 @@ on('gcal', syncCalendar);
 on('view', (v) => { if (v === 'calendar') renderCal(); });
 
 
-// ---------- Codeforces
+// ---------- Contests: Codeforces, LeetCode, AtCoder, CodeChef and GeeksforGeeks
+// Colours follow each platform's own, adjusted so they read on light and dark.
+const PLATFORMS = {
+  cf: { name: 'Codeforces', short: 'CF', color: '#3b82d6' },
+  lc: { name: 'LeetCode', short: 'LC', color: '#f0a020' },
+  ac: { name: 'AtCoder', short: 'AC', color: '#8c8c92' },
+  cc: { name: 'CodeChef', short: 'CC', color: '#a8744f' },
+  gfg: { name: 'GeeksforGeeks', short: 'GfG', color: '#2f9e57' },
+};
+const platformOf = (c) => (c.platform && PLATFORMS[c.platform] ? c.platform : 'cf'); // lists saved before 1.1.1 were Codeforces only
+const platformOn = (p) => !(settings.contestOff || []).includes(p);
+const contestUrl = (c) => c.url || `https://codeforces.com/contests/${c.id}`;
 const CF_FILTERS = [['all', 'All'], ['Div. 1', 'Div. 1'], ['Div. 2', 'Div. 2'], ['Div. 3', 'Div. 3'], ['Div. 4', 'Div. 4'], ['Educational', 'Educational']];
-const cf = { filter: store.get('cfFilter', 'all'), added: store.get('cfAdded', []), reminded: store.get('cfReminded', []), error: '', handle: null, user: null };
+const cf = { filter: store.get('cfFilter', 'all'), added: store.get('cfAdded', []), reminded: store.get('cfReminded', []), error: '', errors: {}, handle: null, user: null, loading: false };
 const RANK_COLORS = [[2400, '#e5484d'], [2100, '#e0a040'], [1900, '#b07cf0'], [1600, '#5b9dff'], [1400, '#4fb8b0'], [1200, '#7fae8b'], [0, '#8c8c92']];
 
+// Fetches every platform that is switched on. A platform that fails keeps its last saved contests.
 async function loadContests() {
-  if (!api) return;
-  try { cal.contests = await call(api.cf.contests()); cf.error = ''; store.set('cfCache', cal.contests); }
-  catch (err) { cf.error = cal.contests.length ? 'Offline, showing the last saved list' : err.message; }
+  if (!api || cf.loading) return;
+  const want = Object.keys(PLATFORMS).filter(platformOn);
+  if (!want.length) { renderContests(); return; }
+  cf.loading = true; renderContests();
+  try {
+    const r = await call(api.cf.all(want));
+    const keep = cal.contests.filter((c) => !r.fetched.includes(platformOf(c)) || r.errors[platformOf(c)]);
+    cal.contests = [...keep, ...r.list].sort((a, b) => a.start - b.start);
+    cf.errors = r.errors; cf.error = '';
+    store.set('cfCache', cal.contests);
+  } catch (err) { cf.error = cal.contests.length ? 'Offline, showing the last saved list' : err.message; }
+  cf.loading = false;
   renderContests(); renderCal();
 }
 async function loadCfUser() {
@@ -316,52 +338,93 @@ async function addContest(c) {
   } catch (err) { toast(err.message); }
 }
 
+function setPlatform(p, on) {
+  const off = new Set(settings.contestOff || []);
+  if (on) off.delete(p); else off.add(p);
+  settings.contestOff = [...off]; saveSettings();
+  renderContests(); renderCal();
+  // Turned on for the first time (or after a long time off): fetch it now.
+  if (on && !cal.contests.some((c) => platformOf(c) === p)) loadContests();
+}
+
+// The Platforms ▾ menu in the top right: a tick per platform, with how many are coming up.
+function renderPlatformMenu() {
+  const m = $('#ct-menu'), now = Date.now();
+  const count = (p) => cal.contests.filter((c) => platformOf(c) === p && c.start + c.duration > now).length;
+  m.replaceChildren(...Object.entries(PLATFORMS).map(([p, info]) => {
+    const box = h('input', { type: 'checkbox', 'data-p': p });
+    box.checked = platformOn(p);
+    box.addEventListener('change', () => setPlatform(p, box.checked));
+    const dot = h('i'); dot.style.background = info.color;
+    return h('label', { class: 'ct-opt' + (cf.errors[p] ? ' err' : ''), title: cf.errors[p] ? `${info.name} could not be reached: ${cf.errors[p]}` : '' },
+      box, dot, h('span', {}, info.name), h('small', {}, cf.errors[p] ? 'offline' : String(count(p))));
+  }), h('div', { class: 'ct-note' }, 'Reminders and the calendar follow what is ticked.'));
+  const on = Object.keys(PLATFORMS).filter(platformOn).length;
+  $('#ct-platforms').textContent = on === Object.keys(PLATFORMS).length ? 'All platforms ▾' : `${on} platform${on === 1 ? '' : 's'} ▾`;
+}
+
 function renderContests() {
-  $('#cf-filters').replaceChildren(...CF_FILTERS.map(([key, label]) => h('button', {
+  const now = Date.now(), cfOn = platformOn('cf');
+  $('#cf-filters').hidden = !cfOn;
+  $('#cf-filters').replaceChildren(h('span', { class: 'ct-flabel' }, 'Codeforces'), ...CF_FILTERS.map(([key, label]) => h('button', {
     class: 'chip-btn' + (cf.filter === key ? ' on' : ''),
     onclick: () => { cf.filter = key; store.set('cfFilter', key); renderContests(); },
   }, label)));
+  const list = cal.contests.filter((c) => c.start + c.duration > now && platformOn(platformOf(c))
+    && (platformOf(c) !== 'cf' || cf.filter === 'all' || c.name.includes(cf.filter)));
+  const failed = Object.keys(cf.errors).filter(platformOn).map((p) => PLATFORMS[p].name);
   const st = $('#cf-status');
-  st.className = 'status' + (cf.error ? ' err' : '');
-  st.textContent = cf.error || `${cal.contests.length} upcoming`;
+  st.className = 'status' + (cf.error || failed.length ? ' err' : '');
+  st.textContent = cf.loading && !cal.contests.length ? 'Loading…' : cf.error || `${list.length} upcoming` + (failed.length ? ` · ${failed.join(', ')} offline, showing saved` : '');
+  renderPlatformMenu();
 
   const u = $('#cf-user');
   u.replaceChildren();
-  if (cf.user && cf.user.error) u.textContent = cf.user.error;
+  if (!cfOn) { /* rating is a Codeforces thing */ }
+  else if (cf.user && cf.user.error) u.textContent = cf.user.error;
   else if (cf.user) {
     const name = h('b', {}, cf.user.handle);
     name.style.color = RANK_COLORS.find(([min]) => cf.user.rating >= min)[1];
     u.append(name, ` · ${cf.user.rating || 'unrated'} (${cf.user.rank}) · max ${cf.user.maxRating || '–'}`);
   }
 
-  const now = Date.now();
-  const list = cal.contests.filter((c) => c.start + c.duration > now && (cf.filter === 'all' || c.name.includes(cf.filter)));
   $('#cf-list').replaceChildren(...list.map((c) => {
-    const d = new Date(c.start), added = cf.added.includes(c.id);
-    return h('div', { class: 'cf-row' },
+    const d = new Date(c.start), added = cf.added.includes(c.id), p = PLATFORMS[platformOf(c)];
+    const tag = h('span', { class: 'ct-tag' }, p.name); tag.style.setProperty('--pc', p.color);
+    const row = h('div', { class: 'cf-row', 'data-platform': platformOf(c) },
       h('div', { class: 'when' }, h('b', {}, d.toLocaleDateString('en', { weekday: 'short', day: 'numeric', month: 'short' })), h('span', {}, fmtTime(d))),
       h('div', { class: 'info' }, h('b', { title: c.name }, c.name),
+        tag,
         h('span', { class: c.start - now < 864e5 ? 'soon' : '' }, c.start > now ? `Starts ${fmtRel(c.start - now)}` : 'Running now'),
         h('span', {}, ` · ${fmtDur(c.duration / 60000)}`)),
       h('button', { class: 'btn sm', disabled: added, onclick: () => addContest(c) }, added ? 'Added' : 'Add to calendar'),
-      h('button', { class: 'btn sm', onclick: () => api && api.app.open(`https://codeforces.com/contests/${c.id}`) }, 'Open'));
+      h('button', { class: 'btn sm', onclick: () => api && api.app.open(contestUrl(c)) }, 'Open'));
+    row.style.setProperty('--pc', p.color);
+    return row;
   }));
-  if (!list.length) $('#cf-list').append(h('p', { class: 'empty' }, cf.error ? 'Could not load contests. Check your connection and press Refresh.' : 'No upcoming contests match this filter.'));
+  if (!list.length) {
+    const msg = !Object.keys(PLATFORMS).some(platformOn) ? 'Every platform is switched off. Tick some under Platforms, top right.'
+      : cf.error ? 'Could not load contests. Check your connection and press Refresh.' : cf.loading ? 'Loading contests…' : 'No upcoming contests match this filter.';
+    $('#cf-list').append(h('p', { class: 'empty' }, msg));
+  }
 }
 
 function contestReminders() {
   if (!settings.cfRemind || !tabOn('contests')) return;
   const now = Date.now();
   for (const c of cal.contests) {
+    if (!platformOn(platformOf(c))) continue;
     if (c.start > now && c.start - now <= 30 * 60000 && !cf.reminded.includes(c.id)) {
       cf.reminded = [...cf.reminded, c.id]; store.set('cfReminded', cf.reminded); // kept forever
       chime();
-      notify('Codeforces contest soon', `${c.name} starts ${fmtRel(c.start - now)}.`);
+      notify(`${PLATFORMS[platformOf(c)].name} contest soon`, `${c.name} starts ${fmtRel(c.start - now)}.`);
       buddySay(`${c.name} starts ${fmtRel(c.start - now)}.`, 12000);
     }
   }
 }
 
 $('#cf-refresh').addEventListener('click', loadContests);
-on('view', (v) => { if (v === 'contests') renderContests(); });
+$('#ct-platforms').addEventListener('click', (e) => { e.stopPropagation(); renderPlatformMenu(); $('#ct-menu').hidden = !$('#ct-menu').hidden; });
+document.addEventListener('mousedown', (e) => { if (!$('#ct-menu').hidden && !e.target.closest('#ct-menu, #ct-platforms')) $('#ct-menu').hidden = true; });
+on('view', (v) => { if (v === 'contests') renderContests(); else $('#ct-menu').hidden = true; });
 on('settings', () => { loadCfUser(); renderCal(); renderContests(); });

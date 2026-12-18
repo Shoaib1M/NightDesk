@@ -8,9 +8,9 @@
 
 *Formerly NightDesk. The data folder (`.nightdesk`) and `Nightdesk Backups` keep their old names so nobody loses anything when updating.*
 
-A desktop study companion for Windows: flip clock, Pomodoro focus timer, alarms that take over the screen, study tracking per subject, a calendar, Codeforces contests, background sounds, a lamp mode for your second monitor, and a pixel pet that is fed by the time you actually study.
+A desktop study companion for Windows: flip clock, Pomodoro focus timer, alarms that take over the screen, study tracking per subject, a calendar, coding contests (Codeforces, LeetCode, AtCoder, CodeChef, GeeksforGeeks), background sounds, a lamp mode for your second monitor, and a pixel pet that is fed by the time you actually study.
 
-Everything runs and is stored locally. The only things that touch the internet are the ones that have to: Codeforces contests, new quotes, and (optionally) Google Calendar and Spotify.
+Everything runs and is stored locally. The only things that touch the internet are the ones that have to: coding contest lists, new quotes, and (optionally) Google Calendar and Spotify.
 
 ![StudyHabitat in 20 seconds](docs/media/demo.gif)
 
@@ -29,11 +29,13 @@ Everything runs and is stored locally. The only things that touch the internet a
 | **Pet** | A pixel pet with food, energy and happiness. Studying feeds it and earns coins. Daily quests, including one from your real work (the next chapter of your nearest exam, or a Todoist task that is due). A thought bubble shows what it needs (🍖 😴 🧶), so you never have to go and check; click it to see how to help. A shop with 4 pets (cat, dog, bunny, frog), 13 colour palettes and 5 hats, or turn any picture into your own pixel pet. Growth stages, break reminders, a start nudge, confetti for wins. Draggable, and can live on your desktop above other windows, walking along whichever monitor it is on. |
 | **Calendar** | Month view with add, edit and delete. Double-click a day to fill it like a sticky note, or pick one of six pastel colours in the day panel; text stays readable on every colour. Local by default; two-way sync with Google Calendar once linked, and Todoist tasks with a due date shown on their day (press **Done** to tick them off in Todoist too). |
 | **Notes** | Folders like iOS Notes and Notion-style pages: headings, lists, checklists, quotes and code, tags, a formatting bar, paste or drop images, search, pinning, duplicate, copy as Markdown and Recently Deleted. **Boards**: a free canvas like an easel or whiteboard for research. Paste or drop screenshots, links, PDFs and text anywhere, drag and resize the cards, colour the sticky notes. Images and files are stored next to your data and copied to the Documents backup. |
-| **Contests** | Upcoming Codeforces rounds with division filters, add-to-calendar and a reminder 30 minutes before. |
+| **Contests** | Upcoming and running contests from **Codeforces, LeetCode, AtCoder, CodeChef and GeeksforGeeks** in one list, each tagged with its platform. The **Platforms** menu (top right) has a tick for each site: untick one and its contests leave the list, the calendar and the reminders. Codeforces division filters, add-to-calendar, and a reminder 30 minutes before. If a site is down, its last saved contests stay and the list says so. |
 | **Lamp** | The whole window as one solid colour with presets, any custom colour and brightness. Made for using a second monitor as a light. |
 | **Sounds** | Nine synthesised sounds you can layer: white, pink, brown, study, rain, ocean, cabin, fireplace, binaural focus beats. Spotify now-playing and controls once linked. |
 
 Also: pick which tabs you want (Settings › Tabs; switch off Contests, Lamp or anything you do not use, and choose which heatmaps the Study tab shows), light and dark themes, five accent colours, fullscreen (F11), starts with Windows, and keeps running in the tray when closed so timers, alarms and sounds carry on.
+
+**Easy on the battery.** Nothing on screen animates at 60 frames a second when it does not need to, the window watcher behind screen time and the distraction guard is a tiny compiled loop, and sound lets go of the audio device when it is quiet so the laptop can sleep. With **Battery saver when unplugged** (Settings, on by default) the pet moves less and online lists refresh less often while on battery. Typical use: about 0.1–0.3% of one CPU core, open or in the tray.
 
 ## Screenshots
 
@@ -182,7 +184,7 @@ Tasks with a due date appear in the calendar; **Done** there completes them in T
 npm test
 ```
 
-Runs the checks in `scripts/smoke*.js` inside the real app window on a throwaway profile: timers, alarms and snooze, calendar edge cases, study statistics, quotes, damaged saved data, the whole pet system, the desktop pet on every connected monitor, and the GitHub / Codeforces heatmaps. Some checks need an internet connection. Run one suite with `node scripts/run-tests.js smoke-pet.js`.
+Runs the checks in `scripts/smoke*.js` inside the real app window on a throwaway profile: timers, alarms and snooze, calendar edge cases, study statistics, quotes, damaged saved data, the whole pet system, the desktop pet on every connected monitor, contests from every platform and the Platforms menu (from a fixed list, not the internet), power use, and the GitHub / Codeforces heatmaps. `node scripts/power.js` prints how much CPU the app uses in each situation, and `node scripts/power-watcher.js` compares the window watcher with the 1.1.0 one. Some checks need an internet connection. Run one suite with `node scripts/run-tests.js smoke-pet.js`.
 
 ## How it is built
 
@@ -200,7 +202,7 @@ src/
   study.js         subjects, study log, statistics
   pet.js           pet care, coins, shop, quests, celebrations, dragging, roaming
   pet-sprite.js    pixel-art drawing shared with the desktop pet
-  calendar.js      calendar and Codeforces contests
+  calendar.js      calendar and coding contests (five platforms)
   sound.js         synthesised sound mixer and Spotify mini player
   lamp.js          lamp mode
   quotes.js        quote mode

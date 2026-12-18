@@ -1,3 +1,16 @@
+## What's new in 1.1.1
+
+- **More contests:** LeetCode, AtCoder, CodeChef and GeeksforGeeks join Codeforces on the Contests tab, each tagged with its platform. Contests that have already started show as running.
+- **Pick your platforms:** the Platforms menu in the top right has a tick for each site. Unticked platforms leave the list, the calendar and the reminders. If a site is down, its last saved contests stay.
+- **Much lighter on the battery** (people noticed). The causes, and what changed:
+  - The window watcher behind screen time ran a PowerShell loop every second. On a real laptop it used about twice as much CPU as the rest of the app. It is now a small compiled loop that uses almost nothing.
+  - The pet bobbed and walked with animations that redrew the screen 60 times a second, even with the window in the tray. It now moves a few frames a second, and not at all when hidden.
+  - Sound kept the audio device open after the last sound stopped, which can keep a laptop awake. It now lets go after 8 seconds of quiet.
+  - The desktop pet checked the mouse 20 times a second. It now does that only when the mouse is near it.
+  - Keep awake no longer holds the PC awake while the window is minimised.
+- **Battery saver when unplugged** (Settings, on by default): on battery the pet wanders less and contests and calendars refresh less often. Everything is back to normal when you plug in.
+- With the window open the app now uses about 0.1–0.3% of one CPU core, down from about 2%. In the tray it's 0.1–0.2%, down from 2.2%, plus the watcher's 1.3% before.
+
 ## What's new in 1.1.0
 
 - **New name: NightDesk is now StudyHabitat.** Same app, same data. Everything you had (study log, notes, pet, settings, backups) stays exactly where it is.

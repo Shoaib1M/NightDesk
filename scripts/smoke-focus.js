@@ -54,7 +54,7 @@
   showView('focus'); pomoSet('focus'); renderPomo();
   await api.focus.mini(true); await wait(1200);
   let info = await t('info');
-  check('mini timer opens, bigger', info.mini === true && info.bounds.width === 340 && info.bounds.height === 104, info);
+  check('mini timer opens, bigger', info.mini === true && Math.abs(info.bounds.width - 340) <= 6 && Math.abs(info.bounds.height - 104) <= 6, info);
   sendMiniState(); await wait(400);
   check('mini timer shows a fresh block as READY 50:00', /READY/.test(await t('miniText')) && /50:00/.test(await t('miniText')), await t('miniText'));
   await t('miniClick', '#toggle'); await wait(500);

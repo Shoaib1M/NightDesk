@@ -1,7 +1,7 @@
 {
   "name": "studyhabitat",
   "productName": "StudyHabitat",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Free study companion for Windows: focus timer, study tracking, exams, calendar and a pet fed by your study time",
   "main": "main.js",
   "scripts": {
