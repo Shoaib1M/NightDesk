@@ -11,27 +11,53 @@ const readline = require('readline');
 const MINI = { width: 340, height: 104 };
 const HOTKEYS = { 'CommandOrControl+Alt+F': 'toggle', 'CommandOrControl+Alt+M': 'mini', 'CommandOrControl+Alt+N': 'open' };
 
-// Prints "<process>|<window title>" for the window in front, once a second, only when it changes.
-const WATCH = `
+// Prints "<process>|<window title>" for the window in front when it changes. The loop runs in
+// compiled C# (PowerShell only starts it), checks once a second (every 2 s on battery), looks the
+// program up only when the window's process changes, and quits by itself if StudyHabitat is gone.
+// The old version ran the loop in PowerShell with Get-Process every second: on a real laptop it used
+// about twice as much CPU as the whole rest of the app.
+const WATCH = (parentPid) => `
 $ErrorActionPreference = 'SilentlyContinue'
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 Add-Type -TypeDefinition @'
-using System; using System.Text; using System.Runtime.InteropServices;
+using System; using System.Text; using System.Threading; using System.Runtime.InteropServices;
 public static class Fg {
-  [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
-  [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
-  [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+  [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+  // InternalGetWindowText never waits on the other program (GetWindowText can hang on a busy window).
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int InternalGetWindowText(IntPtr h, StringBuilder s, int n);
+  [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+  [DllImport("kernel32.dll")] static extern IntPtr OpenProcess(uint access, bool inherit, uint pid);
+  [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr h);
+  [DllImport("kernel32.dll")] static extern uint WaitForSingleObject(IntPtr h, uint ms);
+  [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] static extern bool QueryFullProcessImageName(IntPtr h, int flags, StringBuilder s, ref int n);
+  [StructLayout(LayoutKind.Sequential)] struct PowerStatus { public byte AC, Flag, Percent, Saver; public int Life, Full; }
+  [DllImport("kernel32.dll")] static extern bool GetSystemPowerStatus(out PowerStatus s);
+  // The program's file name without .exe, asking only about that one process.
+  static string NameOf(uint pid) {
+    IntPtr h = OpenProcess(0x1000, false, pid); // PROCESS_QUERY_LIMITED_INFORMATION
+    if (h == IntPtr.Zero) return "";
+    StringBuilder sb = new StringBuilder(1024); int n = sb.Capacity; string name = "";
+    if (QueryFullProcessImageName(h, 0, sb, ref n)) { name = System.IO.Path.GetFileNameWithoutExtension(sb.ToString()); }
+    CloseHandle(h);
+    return name;
+  }
+  public static void Run(uint parentPid) {
+    IntPtr parent = OpenProcess(0x00100000, false, parentPid); // SYNCHRONIZE: to notice when StudyHabitat is gone
+    if (parent == IntPtr.Zero) return;
+    string last = null, name = ""; uint lastPid = 0; StringBuilder sb = new StringBuilder(512);
+    while (WaitForSingleObject(parent, 0) != 0) {
+      IntPtr h = GetForegroundWindow(); sb.Length = 0; InternalGetWindowText(h, sb, 512);
+      uint pid; GetWindowThreadProcessId(h, out pid);
+      if (pid != lastPid) { lastPid = pid; name = pid == 0 ? "" : NameOf(pid); }
+      string line = name + "|" + sb.ToString();
+      if (line != last) { Console.Out.WriteLine(line); Console.Out.Flush(); last = line; }
+      PowerStatus ps; bool battery = GetSystemPowerStatus(out ps) && ps.AC == 0;
+      Thread.Sleep(battery ? 2000 : 1000);
+    }
+  }
 }
 '@
-$last = ''
-while ($true) {
-  $h = [Fg]::GetForegroundWindow(); $sb = New-Object System.Text.StringBuilder 512
-  [void][Fg]::GetWindowText($h, $sb, 512); $p = 0; [void][Fg]::GetWindowThreadProcessId($h, [ref]$p)
-  $name = (Get-Process -Id $p).ProcessName
-  $line = "$name|$($sb.ToString())"
-  if ($line -ne $last) { [Console]::Out.WriteLine($line); [Console]::Out.Flush(); $last = $line }
-  Start-Sleep -Milliseconds 1000
-}`;
+[Fg]::Run(${parentPid})`;
 
 module.exports = function focusTools({ app, getWin, prefs, savePrefs, handle, logError, SHOTS, showWindow, preload, srcDir }) {
   // ---------- mini timer
@@ -139,13 +165,20 @@ module.exports = function focusTools({ app, getWin, prefs, savePrefs, handle, lo
   function guard(on) {
     if (on && !watcher) {
       try {
-        watcher = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', WATCH], { windowsHide: true });
+        // Run from a file: a script this long passed on the command line does not start in Windows PowerShell 5.
+        const file = path.join(app.getPath('userData'), 'window-watcher.ps1');
+        require('fs').writeFileSync(file, '\ufeff' + WATCH(process.pid));
+        watcher = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', file]
+
+, { windowsHide: true });
         readline.createInterface({ input: watcher.stdout }).on('line', (line) => {
           const i = line.indexOf('|');
           const w = getWin();
           if (i > 0 && w) w.webContents.send('guard:window', { proc: line.slice(0, i), title: line.slice(i + 1) });
         });
+        watcher.stderr.on('data', (d) => logError('distraction guard', new Error(String(d).slice(0, 300))));
         watcher.on('exit', () => { watcher = null; });
+
         watcher.on('error', (err) => { logError('distraction guard', err); watcher = null; });
       } catch (err) { logError('distraction guard', err); watcher = null; }
     } else if (!on && watcher) {

@@ -25,8 +25,19 @@ setInterval(() => {
   if (settings.view === 'contests') renderContests();
   if (settings.view === 'alarm') renderAlarms();
 }, 30000);
-setInterval(syncCalendar, 10 * 60000);
-setInterval(loadContests, 30 * 60000);
+// Online lists: calendar every 10 minutes and contests every 30, or every 30 and 90 on battery.
+function every(fn, plugged, unplugged) {
+  let last = Date.now();
+  setInterval(() => { if (Date.now() - last >= (power.battery ? unplugged : plugged)) { last = Date.now(); fn(); } }, 60000);
+}
+every(syncCalendar, 10 * 60000, 30 * 60000);
+every(loadContests, 30 * 60000, 90 * 60000);
+if (api && api.app.power) {
+  call(api.app.power()).then(setPower).catch(() => {});
+  api.app.onPower(setPower);
+}
+on('settings', () => setPower(power.onBattery));
+
 
 syncCalendar();
 loadContests();

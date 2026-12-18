@@ -45,8 +45,9 @@
   check('pet lands where its position says', Math.round(r.left) === 300 && Math.round(innerHeight - r.bottom) === 200, r.toJSON());
   check('pet box is only as wide as the pet', r.width < 120, r.width);
   check('pet is on its own compositor layer', getComputedStyle(el).willChange.includes('transform'), getComputedStyle(el).willChange);
-  pet.roam = true; walkTo(700); await wait(50);
-  check('walking animates transform', el.style.transition.startsWith('transform'), el.style.transition);
+  pet.roam = true; walkTo(700); await wait(400);
+  // Walks move in steps (no 60 fps CSS glide, for the battery).
+  check('walking moves the pet along in steps', el.style.transition === 'none' && pet.pos.x > 300 && pet.pos.x < 700, { t: el.style.transition, x: pet.pos.x });
   stopWalk(); pet.roam = false;
   buddySay('A fairly long message from the pet to make the bubble wide enough to matter.', 3000);
   await wait(50);

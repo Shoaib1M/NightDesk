@@ -3,14 +3,16 @@
 // The drag itself is done by the main process (it follows the real cursor), so it works on any
 // monitor and scaling; this page only says when a drag starts and ends.
 const cv = document.getElementById('cv'), say = document.getElementById('say');
-let st = null, blink = false, drag = null, walk = { on: false, flip: false };
+let st = null, blink = false, drag = null, walk = { on: false, flip: false }, up = false, zz = 0, drawn = '';
 
 function paint() {
   if (!st) return;
   cv.style.width = PET_W * st.scale + 'px';
   cv.style.height = PET_H * st.scale + 'px';
-  document.body.className = [st.cls, walk.on ? 'walking' : '', walk.flip ? 'flip' : ''].join(' ');
-  drawPet(cv.getContext('2d'), st.look, { closed: st.closed || blink, sad: st.sad });
+  document.body.className = [st.cls, walk.on ? 'walking' : '', walk.flip ? 'flip' : '', up ? 'up' : '', st.cls === 'sleep' && zz ? 'z' + zz : ''].join(' ');
+  // Redraw the sprite only when it changed (each redraw goes to the GPU).
+  const key = JSON.stringify([st.look, st.closed || blink, st.sad]);
+  if (key !== drawn) { drawn = key; drawPet(cv.getContext('2d'), st.look, { closed: st.closed || blink, sad: st.sad }); }
   say.hidden = !st.bubble;
   say.textContent = st.bubble || '';
   think.hidden = !st.think;
@@ -21,7 +23,15 @@ const think = document.getElementById('think');
 think.addEventListener('click', () => window.api.pet.click());
 window.api.pet.onState((s) => { st = s; paint(); });
 window.api.pet.onWalk((w) => { walk = { on: !!w.on, flip: w.on ? !!w.flip : walk.flip }; paint(); });
-setInterval(() => { blink = !blink && Math.random() < 0.06; paint(); }, 700);
+// Bob and blink: a few frames a second (slower on battery), nothing at all while asleep in the dark.
+const BOB_MS = { idle: 1200, sad: 2000, work: 420, sleep: 2000 };
+(function bob() {
+  const cls = (st && st.cls) || 'idle';
+  if (cls !== 'cheer') { up = !up; zz = (zz + 1) % 4; blink = !blink && Math.random() < 0.08; paint(); }
+  const ms = walk.on ? 200 : (BOB_MS[cls] || 1200) * (st && st.slow ? 1.6 : 1);
+  setTimeout(bob, ms);
+})();
+
 
 function endDrag(click) {
   const d = drag; drag = null;

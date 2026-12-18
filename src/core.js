@@ -115,12 +115,25 @@ const settings = Object.assign({
   focusMin: 50, breakMin: 10, longMin: 20, longEvery: 4, autoStart: true,
   cfHandle: '', ghUser: '', cfRemind: true, cfInCalendar: true, snoozeMin: 9, view: 'clock',
   hiddenTabs: [], heatGh: true, heatCf: true,
+  batterySaver: true, // lighter animations and fewer background checks while unplugged
+
+  contestOff: [], // contest platforms switched off on the Contests tab (cf, lc, ac, cc, gfg)
   // screen time: daily limits in minutes ({ total | cat:<id> | app:<name>: min }), break reminder
   // after this many minutes of unbroken screen use (0 off), bedtime 'HH:MM' ('' off), apps moved to
   // another category, apps not tracked.
   scrLimits: {}, scrBreak: 60, scrBed: '', scrCats: {}, scrIgnore: [],
 }, store.get('settings', {}));
 const saveSettings = () => store.set('settings', settings);
+
+// Plugged in or on battery, from Windows. With the battery saver on (Settings), the pet moves less
+// often and online lists refresh less often while unplugged.
+const power = { onBattery: false, get battery() { return this.onBattery && settings.batterySaver !== false; } };
+function setPower(onBattery) {
+  power.onBattery = !!onBattery;
+  document.body.classList.toggle('battery', power.battery);
+  if (typeof emit === 'function') emit('power', power.battery);
+}
+
 
 const bus = new EventTarget();
 const on = (name, fn) => bus.addEventListener(name, (e) => fn(e.detail));
@@ -152,11 +165,20 @@ function fmtDur(min) {
   return min % 60 ? `${Math.floor(min / 60)}h ${min % 60}m` : `${min / 60}h`;
 }
 
-let _ac = null;
+// One shared audio output. It is suspended after a few silent seconds: a running AudioContext keeps
+// the Windows audio stream open, which costs power all day and can stop the laptop from sleeping.
+let _ac = null, _acIdleT = null;
 function audio() {
   if (!_ac) _ac = new AudioContext();
   if (_ac.state === 'suspended') _ac.resume();
+  clearTimeout(_acIdleT);
+  _acIdleT = setTimeout(audioIdle, 8000);
   return _ac;
+}
+function audioIdle() {
+  const playing = typeof mix !== 'undefined' && mix.live && Object.keys(mix.live).length > 0;
+  if (playing) { _acIdleT = setTimeout(audioIdle, 8000); return; }
+  if (_ac && _ac.state === 'running') _ac.suspend();
 }
 function beep(freq, at, len = 0.7, vol = 0.22, type = 'sine') {
   const ac = audio();
@@ -353,7 +375,7 @@ const TAB_HINTS = {
   todo: 'A board of post-it notes and sections you arrange yourself',
   screen: 'Turn tracking itself on or off under Screen time',
   pet: 'The pet on screen has its own switch under Appearance',
-  contests: 'Off also stops Codeforces reminders and calendar entries',
+  contests: 'Codeforces, LeetCode, AtCoder, CodeChef and GeeksforGeeks. Off also stops contest reminders and calendar entries',
   lamp: 'Solid colour screen to use a monitor as a light',
 };
 
@@ -466,6 +488,8 @@ async function fillSettings() {
     h('h3', {}, 'Windows'),
     row('Open when Windows starts', info && !info.packaged ? 'Only available in the built app' : null, login),
     row('Keep running in the background when closed', 'Timers, alarms and sounds carry on. Quit from the tray icon', trayBox),
+    row('Battery saver when unplugged', 'The pet moves less often and online lists refresh less often on battery', sw('batterySaver')),
+
   );
 
   const upNote = h('small', {}, updateText());
@@ -645,8 +669,8 @@ async function fillSettings() {
   sheet.append(
     h('h3', {}, 'Codeforces'),
     row('Handle', 'Rating on the Contests tab, activity heatmap on the Study tab', cfIn),
-    row('Remind me 30 minutes before a contest', null, sw('cfRemind')),
-    row('Show contests in the calendar', null, sw('cfInCalendar')),
+    row('Remind me 30 minutes before a contest', 'Every platform ticked on the Contests tab', sw('cfRemind')),
+    row('Show contests in the calendar', 'Every platform ticked on the Contests tab', sw('cfInCalendar')),
   );
   const ghIn = h('input', { type: 'text', placeholder: 'your username', spellcheck: 'false', maxlength: '39' });
   ghIn.value = settings.ghUser;
@@ -704,6 +728,8 @@ window.__shot = (step) => {
     else if (part === 'settings') openSettings();
     else if (part === 'screendemo') { screenDemo(); renderScreen(); }
     else if (part === 'scrlimits') screenDemoLimits();
+    else if (part === 'ctmenu') setTimeout(() => $('#ct-platforms').click(), 600);
+    else if (part.startsWith('ctoff=')) { settings.contestOff = part.slice(6).split('+'); }
     else if (part === 'scrweek') { scr.mode = 'week'; renderScreen(); }
     else if (part === 'scrpanel') setTimeout(openScreenPanel, 300);
     else if (part === 'scrmenu') setTimeout(() => { const b = $('#scr-apps .app'); if (b) b.click(); }, 300);

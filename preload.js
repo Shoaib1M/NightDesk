@@ -32,7 +32,10 @@ contextBridge.exposeInMainWorld('api', {
     setTheme: inv('app:theme'),
     keepAwake: inv('app:keepAwake'),
     open: inv('app:open'),
+    power: inv('app:power'),
+    onPower: (cb) => ipcRenderer.on('app:power', (_e, onBattery) => cb(onBattery)),
   },
+
   alarm: {
     show: inv('alarm:show'),
     hide: inv('alarm:hide'),
@@ -80,6 +83,8 @@ contextBridge.exposeInMainWorld('api', {
   activity: { github: inv('gh:contrib'), codeforces: inv('cf:activity') },
   cf: {
     contests: inv('cf:contests'),
+    all: inv('contests:all'),
+    metrics: inv('app:metrics'),
     user: inv('cf:user'),
   },
   gcal: {

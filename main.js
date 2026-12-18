@@ -85,11 +85,15 @@ process.on('uncaughtException', (err) => logError('uncaught', err));
 process.on('unhandledRejection', (err) => logError('unhandled promise', err));
 
 const closeToTray = () => prefs.closeToTray !== false; // on unless switched off in Settings
+// On battery? (tests can pretend either way)
+let fakePower = null;
+const onBattery = () => (fakePower !== null ? fakePower : (() => { try { return powerMonitor.isOnBatteryPower(); } catch { return false; } })());
+
 
 // The lamp keeps the display awake, but only while the window is actually on screen.
 let wantAwake = false;
 function applyAwake() {
-  const on = wantAwake && !!win && !win.isDestroyed() && win.isVisible();
+  const on = wantAwake && !!win && !win.isDestroyed() && win.isVisible() && !win.isMinimized();
   if (on && awakeId === null) awakeId = powerSaveBlocker.start('prevent-display-sleep');
   if (!on && awakeId !== null) { powerSaveBlocker.stop(awakeId); awakeId = null; }
 }
@@ -172,6 +176,8 @@ function createWindow() {
   win.on('session-end', () => { quitting = true; });
   win.on('show', applyAwake);
   win.on('hide', applyAwake);
+  win.on('minimize', applyAwake);
+  win.on('restore', applyAwake);
   // If the page ever crashes or hangs, bring it back instead of leaving a dead window.
   win.webContents.on('render-process-gone', (_e, d) => { logError('page crashed', d && d.reason); if (win && !win.isDestroyed()) win.reload(); });
   // A page frozen for 20 s straight is reloaded. Data is safe: every change is already in the database.
@@ -301,13 +307,18 @@ function setDesktopPet(on) {
   // behind (in a video from a friend: the "Live on my desktop" switch, which turned the desktop pet
   // off and on with every click). So the cursor is checked here, every 50 ms, moving or not.
   clearInterval(petHitTimer);
-  petHitTimer = setInterval(() => {
-    if (!petAlive()) return;
+  // Fast (50 ms) while the cursor is on or near the pet, slow while it is far away (fewer wake-ups).
+  const hitLoop = () => {
+    if (!petAlive()) { petHitTimer = null; return; }
     const p = screen.getCursorScreenPoint(), b = petWin.getBounds();
     const inside = p.x >= b.x && p.x < b.x + b.width && p.y >= b.y && p.y < b.y + b.height;
+    const near = p.x >= b.x - 250 && p.x < b.x + b.width + 250 && p.y >= b.y - 250 && p.y < b.y + b.height + 250;
     if (inside) petWin.webContents.send('pet:cursor', { x: p.x - b.x, y: p.y - b.y });
     else if (petHit && !petDragTimer) { petHit = false; petWin.setIgnoreMouseEvents(true, { forward: true }); }
-  }, 50);
+    petHitTimer = setTimeout(hitLoop, inside || petDragTimer || petWalkTimer ? 50 : near ? 100 : onBattery() ? 500 : 250);
+  };
+  petHitTimer = setTimeout(hitLoop, 50);
+
   petWin.once('show', () => movePet(...petWin.getPosition()));
   // Catch any rescale Windows applies on its own (for example after a display change).
   petWin.on('resize', () => {
@@ -399,6 +410,15 @@ function registerPetIpc() {
   });
   // Dev only (screenshot / test mode): read and place the pet window.
   if (SHOTS) {
+    // CPU and wake-ups per process since the last call (battery tests), plus window state.
+    handle("app:metrics", (cmd) => {
+      if (cmd === 'battery' || cmd === 'ac') { fakePower = cmd === 'battery'; if (win) win.webContents.send('app:power', fakePower); }
+
+      if (cmd === "hide" && win) win.hide();
+      if (cmd === "show" && win) win.showInactive();
+      if (cmd === "minimize" && win) win.minimize();
+      return app.getAppMetrics().map((m) => ({ pid: m.pid, type: m.type, name: m.name || "", cpu: m.cpu.percentCPUUsage, wakeups: m.cpu.idleWakeupsPerSecond }));
+    });
     handle('pet:test', async (cmd, arg) => {
       if (!petAlive()) return null;
       const displays = testDisplays();
@@ -467,6 +487,71 @@ async function cfApi(method, query) {
   return json.result;
 }
 
+// ---------- upcoming contests from each platform (public pages, no account needed)
+// Each returns [{ id, name, start (ms), duration (ms), url }]. Codeforces ids stay numbers so
+// contests added to the calendar or reminded about before keep matching.
+const CONTEST_UA = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) StudyHabitat' };
+async function getText(url, opts = {}) {
+  const res = await net.fetch(url, { ...opts, headers: { ...CONTEST_UA, ...(opts.headers || {}) }, signal: AbortSignal.timeout(15000) });
+  if (!res.ok) throw new Error(`not responding (${res.status})`);
+  return res.text();
+}
+const getJson = async (url, opts) => { try { return JSON.parse(await getText(url, opts)); } catch (e) { throw new Error(e instanceof SyntaxError ? 'sent something unexpected' : e.message); } };
+const CONTEST_SOURCES = {
+  cf: async () => (await cfApi('contest.list', { gym: 'false' }))
+    .filter((c) => (c.phase === 'BEFORE' || c.phase === 'CODING') && c.startTimeSeconds)
+    .map((c) => ({ id: c.id, name: c.name, start: c.startTimeSeconds * 1000, duration: c.durationSeconds * 1000, url: `https://codeforces.com/contests/${c.id}` })),
+  lc: async () => {
+    const j = await getJson('https://leetcode.com/graphql', { method: 'POST', headers: { 'Content-Type': 'application/json', Referer: 'https://leetcode.com/contest/' },
+      body: JSON.stringify({ query: '{ upcomingContests { title titleSlug startTime duration } }' }) });
+    return ((j.data && j.data.upcomingContests) || []).map((c) => ({ id: 'lc:' + c.titleSlug, name: c.title, start: c.startTime * 1000, duration: c.duration * 1000, url: `https://leetcode.com/contest/${c.titleSlug}/` }));
+  },
+  ac: async () => {
+    const html = await getText('https://atcoder.jp/contests/?lang=en');
+    const out = [];
+    for (const id of ['contest-table-action', 'contest-table-upcoming']) { // running now, then upcoming
+      const i = html.indexOf(`id="${id}"`);
+      if (i < 0) continue;
+      const table = html.slice(i, html.indexOf('</table>', i));
+      for (const row of table.split('<tr>').slice(2)) {
+        const t = /<time[^>]*>(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d):(\d\d)([+-]\d\d)(\d\d)<\/time>/.exec(row);
+        const a = /<a href="\/contests\/([\w-]+)">([^<]+)<\/a>/.exec(row);
+        const d = /<td class="text-center">(\d+):(\d\d)<\/td>/.exec(row);
+        if (!t || !a || !d) continue;
+        const start = Date.parse(`${t[1]}-${t[2]}-${t[3]}T${t[4]}:${t[5]}:${t[6]}${t[7]}:${t[8]}`);
+        const name = a[2].replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"').trim();
+        out.push({ id: 'ac:' + a[1], name, start, duration: (+d[1] * 60 + +d[2]) * 60000, url: `https://atcoder.jp/contests/${a[1]}` });
+      }
+    }
+    return out;
+  },
+  cc: async () => {
+    const j = await getJson('https://www.codechef.com/api/list/contests/all?sort_by=START&sorting_order=asc&offset=0&mode=all');
+    if (j.status !== 'success') throw new Error('sent something unexpected');
+    return [...(j.present_contests || []), ...(j.future_contests || [])].map((c) => ({
+      id: 'cc:' + c.contest_code, name: c.contest_name, start: Date.parse(c.contest_start_date_iso), duration: Date.parse(c.contest_end_date_iso) - Date.parse(c.contest_start_date_iso), url: `https://www.codechef.com/${c.contest_code}`,
+    }));
+  },
+  gfg: async () => {
+    const j = await getJson('https://practiceapi.geeksforgeeks.org/api/vr/events/?page_number=1&sub_type=all&type=contest');
+    // GeeksforGeeks times have no zone: they are India time.
+    const ist = (s) => Date.parse(/[+-]\d\d:\d\d$|Z$/.test(s) ? s : s + '+05:30');
+    return ((j.results && j.results.upcoming) || []).map((c) => ({ id: 'gfg:' + c.slug, name: c.name, start: ist(c.start_time), duration: ist(c.end_time) - ist(c.start_time), url: `https://practice.geeksforgeeks.org/contest/${c.slug}` }));
+  },
+};
+// Every platform at once; one that fails does not stop the others.
+async function allContests(only) {
+  const keys = Object.keys(CONTEST_SOURCES).filter((k) => !only || only.includes(k));
+  const now = Date.now(), list = [], errors = {};
+  await Promise.all(keys.map(async (k) => {
+    try {
+      const got = (await CONTEST_SOURCES[k]()).filter((c) => c.name && Number.isFinite(c.start) && c.duration > 0 && c.start + c.duration > now);
+      list.push(...got.map((c) => ({ ...c, platform: k })));
+    } catch (err) { errors[k] = String((err && err.message) || err); }
+  }));
+  return { list: list.sort((a, b) => a.start - b.start), errors, fetched: keys };
+}
+
 db.setLogger((...a) => logError('database', a.map((x) => (x && x.stack) || x).join(' ')));
 
 function applyMirror() {
@@ -527,16 +612,24 @@ function registerIpc() {
   });
   handle('app:theme', (theme) => { nativeTheme.themeSource = theme === 'light' ? 'light' : 'dark'; });
   handle('app:keepAwake', (on) => { wantAwake = !!on; applyAwake(); });
+  handle('app:power', () => onBattery());
   handle('app:open', (url) => {
     const u = new URL(String(url));
     if (u.protocol !== 'https:') throw new Error('Only https links can be opened.');
     return shell.openExternal(u.toString());
   });
 
-  handle('cf:contests', async () => (await cfApi('contest.list', { gym: 'false' }))
-    .filter((c) => c.phase === 'BEFORE' && c.startTimeSeconds)
-    .map((c) => ({ id: c.id, name: c.name, start: c.startTimeSeconds * 1000, duration: c.durationSeconds * 1000 }))
-    .sort((a, b) => a.start - b.start));
+  handle('cf:contests', async () => (await CONTEST_SOURCES.cf()).filter((c) => c.start > Date.now()).sort((a, b) => a.start - b.start));
+  handle('contests:all', async (only) => {
+    // Tests: a fixed list instead of the internet (NIGHTDESK_CONTESTS=<json file>).
+    if (SHOTS && process.env.NIGHTDESK_CONTESTS) {
+      const fx = JSON.parse(fs.readFileSync(process.env.NIGHTDESK_CONTESTS, 'utf8'));
+      const keys = Array.isArray(only) ? only : Object.keys(CONTEST_SOURCES);
+      return { list: fx.list.filter((c) => keys.includes(c.platform)), errors: Object.fromEntries(Object.entries(fx.errors || {}).filter(([k]) => keys.includes(k))), fetched: keys };
+    }
+
+    return allContests(Array.isArray(only) ? only.map(String) : null);
+  });
   handle('cf:user', async (handleName) => {
     if (!/^[\w.-]{1,40}$/.test(String(handleName))) throw new Error('That does not look like a Codeforces handle.');
     const [u] = await cfApi('user.info', { handles: handleName });
@@ -689,6 +782,10 @@ if (!firstCopy || process.argv.includes('--quit')) {
     applyMirror();
     // After the PC wakes up: ring alarms that came due while it slept, refresh calendars.
     powerMonitor.on('resume', () => { if (win && !win.isDestroyed()) win.webContents.send('app:resume'); });
+    // Plugged in or unplugged: the page goes lighter on battery (when the battery saver is on).
+    const sendPower = () => { if (win && !win.isDestroyed()) win.webContents.send('app:power', onBattery()); };
+    powerMonitor.on('on-battery', sendPower);
+    powerMonitor.on('on-ac', sendPower);
     syncLoginItem();
     registerIpc();
     const tools = focusTools({ app, getWin: () => (win && !win.isDestroyed() ? win : null), prefs, savePrefs, handle, logError, SHOTS, showWindow, preload: path.join(__dirname, 'preload.js'), srcDir: path.join(__dirname, 'src') });
